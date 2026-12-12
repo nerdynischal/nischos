@@ -4,16 +4,16 @@
   "title": "Nisch's Toolkit",
   "subtitle": "The tools in my workflow.",
   "iconTone": "blue",
-  "thumbnail": "/project-media/remote/8b3a5a5dcffc56bc.svg",
+  "thumbnail": "/project-media/my-toolkit/brand-logo.svg",
   "type": "Reference",
   "model": "GPT-5.5",
   "sortOrder": 40,
   "dockOrder": 40,
   "story": "An interactive catalogue of all the apps that helps me get my work done.",
   "screenshots": [
-    "/project-media/remote/8fe08ddc3ea7d313.jpg",
-    "/project-media/remote/2398f95283c7ee9e.jpg",
-    "/project-media/remote/b83484867653ca1e.jpg"
+    "/project-media/my-toolkit/toolkit-overview.jpg",
+    "/project-media/my-toolkit/codex-detail.jpg",
+    "/project-media/my-toolkit/tool-categories.jpg"
   ],
   "demoUrl": "https://nerdynischal.github.io/my-toolkit/",
   "sourceUrl": "https://github.com/nerdynischal/my-toolkit"

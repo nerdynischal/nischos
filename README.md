@@ -133,9 +133,10 @@ are not preloaded. Interior case-study image metadata travels with the case-stud
 reader. Hovering over or focusing the next screenshot button starts loading the
 next image. Opening a project alone only requests its current screenshot.
 
-The older mirrors in `public/project-media/remote/` are local originals.
-The app reads their paths directly. The old URL maps, database migrations and
-`npm run supabase:check` diagnostic remain available for rollback checks only.
+Keep originals in `public/project-media/<project-id>/`. When moving a screenshot,
+update its manifest path and the matching key in `content/screenshot-alternatives.json`.
+The database migrations and `npm run supabase:check` diagnostic remain available
+for rollback checks only.
 
 ## Accessibility
 

@@ -4,16 +4,16 @@
   "title": "Keyform",
   "subtitle": "An interactive ANSI QWERTY keyboard",
   "iconTone": "graphite",
-  "thumbnail": "/project-media/remote/1f8470e92e0b06dc.svg",
+  "thumbnail": "/project-media/keyform/keyform-key.svg",
   "type": "Experiment",
   "model": "GPT-5.6 Sol",
   "sortOrder": 30,
   "dockOrder": 30,
   "story": "I was thinking for some vibe project ideas while looking for keyboards in the real life, and thought, why not just create an interactive website out of it. ",
   "screenshots": [
-    "/project-media/remote/139621ded440b350.jpg",
-    "/project-media/remote/e513d8f3d8101d56.jpg",
-    "/project-media/remote/7ac45e6f038ffe8c.jpg"
+    "/project-media/keyform/keyform-typing.jpg",
+    "/project-media/keyform/keyform-mac.jpg",
+    "/project-media/keyform/keyform-windows.jpg"
   ],
   "demoUrl": "https://nerdynischal.github.io/keyform/",
   "sourceUrl": "https://github.com/nerdynischal/keyform"

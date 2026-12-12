@@ -4,16 +4,16 @@
   "title": "Maneki Neko Catalog",
   "subtitle": "A personal checklist for tracking lucky cat figures.",
   "iconTone": "amber",
-  "thumbnail": "/project-media/remote/3fc6bf671d10d522.svg",
+  "thumbnail": "/project-media/maneki-neko-catalog/app-logo-medallion.svg",
   "type": "Lifestyle",
   "model": "GPT-5.5",
   "sortOrder": 50,
   "dockOrder": 50,
   "story": "A lightweight catalogue site to track my Maneki Neko figures from Donkey Products. It allows me to quickly scan through the collection, read about the items' meaning and bookmark the ones I want next.  ",
   "screenshots": [
-    "/project-media/remote/b24bfb2981efb50d.jpg",
-    "/project-media/remote/9991f2abf4920f83.jpg",
-    "/project-media/remote/c835d0f0b8deb7af.jpg"
+    "/project-media/maneki-neko-catalog/product-01-catalog.jpg",
+    "/project-media/maneki-neko-catalog/product-02-collection-status.jpg",
+    "/project-media/maneki-neko-catalog/product-03-product-details.jpg"
   ],
   "demoUrl": "https://nerdynischal.github.io/my-maneki-neko-collection/",
   "sourceUrl": "https://github.com/nerdynischal/my-maneki-neko-collection"

@@ -24,7 +24,7 @@ current status and remaining work rather than the historical audit’s defect te
 | A06: window arrangement | More popover supports click/keyboard movement and resizing, 1/4/8/16/32px steps, bounds and focus handling. | Final design across browsers and assistive technology, including compact position/size announcements. |
 | A07: copy feedback | Persistent accessible status, visible success/error feedback and manual-copy fallback; focus stays on the control. | Actual speech on success, repeated attempts and failure. |
 | A08: dock tooltips | Hover persistence, hover bridge and Escape dismissal without moving focus. | Additional browsers, touch and preference coverage. |
-| Image alternatives | Authored screenshot, archive and cover descriptions; asset-based remote matching; decorative hiding retained. | New or changed remote assets require editorial review. |
+| Image alternatives | Authored screenshot, archive and cover descriptions; local path matching and decorative hiding. | Review new and changed images before publishing. |
 | Structure and names | Consistent About naming, native unlock name, navigation landmarks, corrected generic labels, desktop heading and active-window skip link. | Speech recognition and screen-reader navigation. |
 
 The current window layer is no longer a whole-content `aria-live` region. Loading,
@@ -60,8 +60,8 @@ the resulting announcement volume is still required.
   loading/error/empty/fallback states. Preserve the A02 regressions.
 - [ ] Assess the automatically updating clock and whether it needs pause, hide or
   update-frequency controls; verify any resulting change by keyboard and speech.
-- [ ] Review live remote images not present in the checked-in image inventory and
-  review descriptions whenever their underlying assets change.
+- [ ] Check each new or replacement image against its description and verify
+  the gallery controls announce the correct image after reordering.
 
 ### Release evidence
 
@@ -73,7 +73,7 @@ the resulting announcement volume is still required.
 - [ ] Keep public accessibility communication accurate about scope, known
   limitations and how users can report problems.
 
-## Latest validation
+## September validation
 
 On 23 September, `npm run check` passed with **154 tests across 37 files**, project
 manifest validation, CSS token checks, lint, TypeScript and the production build.
@@ -84,23 +84,21 @@ full-site axe scan or deployment verification was performed in these two reviews
 
 ## Image alternatives review
 
-Reviewed the 12 screenshots referenced by the five current project manifests, all 78 archive case-study images, and the eight zoomable archive covers against the checked-in image assets. The screenshot review includes the nine mirrored Supabase images used for Keyform, Maneki Neko Catalog and Nisch’s Toolkit.
+The seven published project manifests reference 20 screenshots. Each path has an authored description in `content/screenshot-alternatives.json`. The earlier archive review covered 78 case-study images and eight zoomable covers.
 
-### Changes
+### Current behavior
 
-- Replaced filename-derived carousel labels with authored, asset-specific descriptions in `content/screenshot-alternatives.json`. Descriptions explain the interface, task or state shown. Carousel selectors include the image number and description.
-- Matched descriptions by full source URL/path rather than carousel position. Remote URLs, their local mirror paths and query/fragment variants retain the description; reordered remote results cannot swap descriptions. The previous Still PNG path shares the reviewed WebP description.
+- Carousel selectors include the image number and description. The image path determines the description even when the gallery order changes. Query strings and fragments are ignored.
+- When moving an image, update its manifest and description together. When replacing one, review the new image even if its path stays the same.
 - Rewrote archived image alternatives to describe the design evidence: layout changes, research annotations, product messages, checkout feedback and menu options. Corrected the Auto Gmail inbox-connection image and Alice style-guide descriptions.
 - Gave zoomable covers meaningful descriptions in both preview and lightbox. Zoom controls include the caption and full description so their explicit accessible names do not mask the image alternative.
 - Retained empty alternatives and existing hiding for decorative app icons, archive listing thumbnails, zoom glyphs and outgoing carousel animation layers.
 
 ### Verification and limits
 
-Regression coverage checks description coverage for every published screenshot,
-remote/mirror/query variants, reordered remote results, unknown remote assets and
-archive zoom-control descriptions.
+Tests check that the set of description keys matches the published screenshot paths, that descriptions are nonempty, and that gallery reordering and query strings preserve the correct labels. Archive zoom controls have separate regression coverage.
 
-The remote review covers the checked-in mirrors and repository content variants, not a fresh inventory of the live Supabase database. A new remote URL that has not been reviewed falls back to the project’s stated purpose without guessing visual details from its filename or position. Such assets still need an authored description when published. Real screen-reader speech testing remains in the checklist above.
+These checks cannot assess the accuracy of the prose or verify screen-reader speech. Both require manual review.
 
 ## Structure and accessible names review
 

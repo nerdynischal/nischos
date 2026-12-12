@@ -9,18 +9,15 @@ const projects = loadProjectManifests()
 const project = projects.find(({ id }) => id === 'keyform')!
 
 describe('screenshot alternatives', () => {
-  it('provides an authored description for every published project screenshot', () => {
-    for (const item of projects) {
-      for (const source of item.screenshots) {
-        expect(alternatives, source).toHaveProperty(source)
-      }
-    }
+  it('keeps authored descriptions in sync with published screenshots', () => {
+    expect(new Set(Object.keys(alternatives))).toEqual(new Set(projects.flatMap(item => item.screenshots)))
+    for (const description of Object.values(alternatives)) expect(description.trim()).not.toBe('')
   })
 
   it('keeps descriptions attached to assets when the gallery order changes', () => {
-    const remote = { ...project, screenshots: [...project.screenshots].reverse() }
+    const reordered = { ...project, screenshots: [...project.screenshots].reverse() }
     const markup = renderToStaticMarkup(
-      <ProjectWindow project={remote} hasLinkedPost={false} onOpenBlog={() => {}} />,
+      <ProjectWindow project={reordered} hasLinkedPost={false} onOpenBlog={() => {}} />,
     )
     expect(markup).toContain('alt="Keyform: Keyform in Windows mode, showing Windows and Alt key legends on the interactive keyboard."')
     expect(markup).toContain('Show screenshot 1: Keyform in Windows mode')

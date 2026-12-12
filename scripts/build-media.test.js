@@ -34,15 +34,19 @@ describe('generated media manifest', () => {
     expect(new Set(generated)).toEqual(referenced)
   })
 
-  it('resolves every remote mirror and verified alias to checked-in artwork', () => {
-    for (const file of ['remote-media.json', 'media-aliases.json']) {
-      const aliases = JSON.parse(readFileSync(new URL(`../content/${file}`, import.meta.url), 'utf8'))
-      for (const [remote, local] of Object.entries(aliases)) {
-        expect(new URL(remote).protocol).toBe('https:')
-        expect(local).toMatch(/^\/project-media\//)
-        expect(existsSync(new URL(`../public${local}`, import.meta.url)), local).toBe(true)
+  it('ships only current project artwork outside the case study archive', () => {
+    const manifests = new URL('../content/projects/', import.meta.url)
+    const referenced = new Set()
+    for (const file of readdirSync(manifests).filter(name => name.endsWith('.json'))) {
+      const project = JSON.parse(readFileSync(new URL(file, manifests), 'utf8'))
+      for (const source of [project.thumbnail, ...project.screenshots].filter(Boolean)) {
+        referenced.add(source)
       }
     }
+    const originals = readdirSync(new URL('../public/project-media/', import.meta.url), { recursive: true })
+      .filter(name => !/^legacy[/\\]/.test(name) && /\.(png|jpe?g|svg|webp)$/i.test(name))
+      .map(name => '/project-media/' + name.replaceAll('\\', '/'))
+    expect(new Set(originals)).toEqual(referenced)
   })
 })
 
