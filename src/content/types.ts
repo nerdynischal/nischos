@@ -23,7 +23,7 @@ export type ProjectCaseStudyImage = {
   displaySize?: 'compact'
 }
 
-export type ProjectCaseStudySection = {
+type ProjectCaseStudySection = {
   title: string
   body?: string[]
   bullets?: string[]

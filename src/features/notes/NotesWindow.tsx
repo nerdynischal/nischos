@@ -6,7 +6,7 @@ import { NoteSkeleton } from '../../components/ContentSkeleton'
 import { usePostContent } from './usePostContent'
 import { WindowTitleContext } from '../../windows/WindowTitleContext'
 
-export function BlogWindow({
+export function NotesWindow({
   posts,
   isMobile = false,
   selectedPostId,

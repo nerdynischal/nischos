@@ -4,7 +4,7 @@ import alternatives from '../../content/screenshot-alternatives.json'
 import remoteMedia from '../../content/remote-media.json'
 import { loadProjectManifests } from './projectManifest'
 import { getScreenshotAlternative } from './screenshotAlternatives'
-import { mergeProjects } from '../lib/supabase'
+import { mergeProjects } from '../lib/contentMapping'
 import { ProjectWindow } from '../features/projects/ProjectWindow'
 
 const projects = loadProjectManifests()

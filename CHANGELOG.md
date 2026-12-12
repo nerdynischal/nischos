@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Organise Notes and About by feature, split About styles and give each archived
+  case study its own file. Separate Supabase queries from content mapping.
+- Group dated reports and supporting screenshots under `docs/audits`.
+
 ## 1.10.0 · 12 December 2026
 
 ### Desktop and navigation
@@ -54,7 +60,7 @@
 - Mirrored remote SVG icons, added byte-verified live artwork aliases, and removed
   obsolete generated variants from future builds.
 - Clean installation, all 202 tests across 43 files, production checks, and the
-  GitHub Pages subpath build passed. See [the audit report](docs/audit-2026-11-21.md)
+  GitHub Pages subpath build passed. See [the audit report](docs/audits/audit-2026-11-21.md)
   for browser evidence, media-size measurements, and remaining verification.
 
 ## 3 October 2026
@@ -217,7 +223,7 @@
 
 - Split remote Notes loading into metadata and selected-body queries, with bounded caching, deduplicated requests, request timeouts, retry, local fallback, and protection against late responses after changing selection.
 - Removed the unused 985,285-byte original folder icon after auditing runtime content and asset references; retained all referenced artwork and full-size zoom sources.
-- Added a separate browser profiling harness and [documented three baseline/current comparisons](docs/performance-2026-09-10.md) using seven windows and 64 mounted images. Median measured React render time fell from 598.4 ms to 245.3 ms (59.0%), and median commits fell from 97 to 14 (85.6%). These development-mode measurements show reduced React work; frame intervals remained near 16.7 ms, with no observed frame-rate improvement.
+- Added a separate browser profiling harness and [documented three baseline/current comparisons](docs/audits/performance-2026-09-10.md) using seven windows and 64 mounted images. Median measured React render time fell from 598.4 ms to 245.3 ms (59.0%), and median commits fell from 97 to 14 (85.6%). These development-mode measurements show reduced React work; frame intervals remained near 16.7 ms, with no observed frame-rate improvement.
 - Added cached, reproducible WebP variants for local icons, project previews, and case-study images, with responsive selection and intrinsic dimensions. Full-size originals remain available in the image viewer.
 - Reduced the entry progress delay from 1200 ms to 300 ms, began preparing the desktop during that interval, and removed entry delays for reduced-motion users.
 - Applied remote content collections independently as they arrive.

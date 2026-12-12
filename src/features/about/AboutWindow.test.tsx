@@ -3,7 +3,7 @@ import { act, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, expect, it, vi } from 'vitest'
 import { settingsSections } from '../../content'
-import { SettingsWindow } from './SettingsWindow'
+import { AboutWindow } from './AboutWindow'
 import { WindowTitleContext } from '../../windows/WindowTitleContext'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -19,7 +19,7 @@ it('opens mobile sections and returns focus to the chosen list row', () => {
     const [active, setActive] = useState<string>()
     return (
       <WindowTitleContext value={setMobileTitle}>
-        <SettingsWindow activeSection={active} onChangeSection={setActive} settingsSections={settingsSections} />
+        <AboutWindow activeSection={active} onChangeSection={setActive} settingsSections={settingsSections} />
       </WindowTitleContext>
     )
   }
@@ -64,7 +64,7 @@ it.each([false, true])('opens value details and restores focus (mobile: %s)', (m
   const root = createRoot(container)
   function Harness() {
     const [active, setActive] = useState<string>()
-    return <SettingsWindow activeSection={active} onChangeSection={setActive} settingsSections={settingsSections} />
+    return <AboutWindow activeSection={active} onChangeSection={setActive} settingsSections={settingsSections} />
   }
   try {
     act(() => root.render(<Harness />))

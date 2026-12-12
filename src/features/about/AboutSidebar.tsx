@@ -18,7 +18,7 @@ const SECTION_ICONS: Record<string, LucideIcon> = {
   contact: AtSign,
 }
 
-export function SettingsSidebar({
+export function AboutSidebar({
   activeSectionId,
   onChangeSection,
   sections,

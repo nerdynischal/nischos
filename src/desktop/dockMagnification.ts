@@ -1,9 +1,9 @@
-export type DockItemGeometry = {
+type DockItemGeometry = {
   center: number
   width: number
 }
 
-export type DockItemTransform = {
+type DockItemTransform = {
   scale: number
   translation: number
 }

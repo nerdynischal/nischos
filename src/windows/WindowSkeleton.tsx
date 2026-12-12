@@ -3,7 +3,7 @@ import { legacyProjectSummaries } from '../content/legacyProjectSummaries'
 import type { DesktopWindow } from '../types'
 import { NoteLines, SkeletonFrame, SkeletonText as Text } from '../components/ContentSkeleton'
 import { ProjectSkeleton, FolderSkeleton } from '../features/projects/ProjectSkeleton'
-import { SettingsSkeleton } from '../features/settings/SettingsSkeleton'
+import { AboutSkeleton } from '../features/about/AboutSkeleton'
 
 export function WindowSkeleton({ desktopWindow, projects, posts, settingsSections }: {
   desktopWindow: DesktopWindow
@@ -17,7 +17,7 @@ export function WindowSkeleton({ desktopWindow, projects, posts, settingsSection
   return <SkeletonFrame label={`Opening ${title}…`} className="window-skeleton">
     {category === 'folder' ? <FolderSkeleton projects={legacyProjectSummaries} />
       : category === 'project' ? project && <ProjectSkeleton project={project} legacy={Boolean(legacyProject)} hasLinkedPost={posts.some((post) => post.id === project.postId)} />
-      : category === 'settings' ? <SettingsSkeleton sections={settingsSections} activeSection={refId} />
+      : category === 'settings' ? <AboutSkeleton sections={settingsSections} activeSection={refId} />
       : <BlogSkeleton posts={posts} selectedPostId={refId} />}
   </SkeletonFrame>
 }

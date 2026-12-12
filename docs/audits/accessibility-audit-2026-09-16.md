@@ -3,7 +3,7 @@
 This report preserves the original defect evidence and dated follow-up notes.
 **All A01–A08 now have local implementations.** Current status, the 23 September
 reviews and outstanding verification are maintained in
-[Accessibility: status and verification](accessibility.md).
+[Accessibility: status and verification](../accessibility.md).
 Original failure descriptions and test counts below are historical, not a report
 of the current build.
 
@@ -40,7 +40,7 @@ At 320 × 568, opening About from its desktop shortcut left focus on that shortc
 
 **Criteria:** 2.4.3 Focus Order; 2.4.11 Focus Not Obscured (Minimum).
 
-**Locations:** [WindowFrame.tsx](../src/windows/WindowFrame.tsx), [useDesktopWindows.ts](../src/hooks/useDesktopWindows.ts), [DesktopExperience.tsx](../src/desktop/DesktopExperience.tsx).
+**Locations:** [WindowFrame.tsx](../../src/windows/WindowFrame.tsx), [useDesktopWindows.ts](../../src/hooks/useDesktopWindows.ts), [DesktopExperience.tsx](../../src/desktop/DesktopExperience.tsx).
 
 **Fix:** Track the invoking control and a useful focus target for each window. On open or explicit dock activation, focus the window heading/container or its first meaningful control. On close, restore the invoking control if available, otherwise focus a sensible surviving window or launcher. On mobile, prevent covered desktop controls and inactive windows from participating in keyboard navigation. Preserve deliberate nonmodal switching on desktop; do not indiscriminately trap focus in every window.
 
@@ -72,7 +72,7 @@ Selected Work's folder metadata and visible file-type labels also failed. This i
 
 **Criterion:** 1.4.3 Contrast (Minimum).
 
-**Location:** [semantic.css](../src/styles/tokens/semantic.css) defines dark `--text-tertiary` with 42% opacity. Consumers include [readers.css](../src/styles/theme/readers.css).
+**Location:** [semantic.css](../../src/styles/tokens/semantic.css) defines dark `--text-tertiary` with 42% opacity. Consumers include [readers.css](../../src/styles/theme/readers.css).
 
 **Fix:** Adjust the tertiary text token to achieve at least 4.5:1 on every surface where it is used. Recheck selected, inactive, hover, and mixed-opacity surfaces, including the 404 page, rather than choosing a value against only the desktop background.
 
@@ -88,7 +88,7 @@ Selected Work's folder metadata and visible file-type labels also failed. This i
 
 **Criteria:** 4.1.2 Name, Role, Value; related focus-order behavior under 2.4.3.
 
-**Locations:** [LegacyImageViewer.tsx](../src/features/projects/LegacyImageViewer.tsx), [legacy-image-viewer.css](../src/styles/legacy-image-viewer.css).
+**Locations:** [LegacyImageViewer.tsx](../../src/features/projects/LegacyImageViewer.tsx), [legacy-image-viewer.css](../../src/styles/legacy-image-viewer.css).
 
 **Fix:** Choose consistent behavior. For a page-modal viewer, render it above the desktop, make the background inert, and contain focus until dismissal. For a window-local nonmodal viewer, remove the page-modal assertion and provide a coherent route to other windows. Retain Escape dismissal and focus restoration, which worked in the tested viewer.
 
@@ -104,7 +104,7 @@ Selected Work's folder metadata and visible file-type labels also failed. This i
 
 **Criteria:** 1.4.10 Reflow; 1.4.4 Resize Text. Text-spacing resilience should be included in remediation; baseline clipping was already present before that override.
 
-**Locations:** [settings.css](../src/styles/settings.css), [settings.css](../src/styles/settings.css), [settings.css](../src/styles/settings.css).
+**Locations:** [contact.css](../../src/styles/about/contact.css).
 
 **Fix:** Stack contact labels and values when space is limited, remove the fixed minimum label-column constraint at narrow widths, allow addresses to wrap, and keep the copy/link affordance visible without shrinking away the value.
 
@@ -120,7 +120,7 @@ Selected Work's folder metadata and visible file-type labels also failed. This i
 
 **Criterion:** 1.4.10 Reflow.
 
-**Location:** [lock-screen.css](../src/styles/lock-screen.css) combines a fixed viewport, hidden overflow, substantial padding, and nonshrinking content.
+**Location:** [lock-screen.css](../../src/styles/lock-screen.css) combines a fixed viewport, hidden overflow, substantial padding, and nonshrinking content.
 
 **Fix:** Allow vertical scrolling and content-driven height, or introduce a compact short-height layout that retains the complete entry control. Do not solve this by restricting browser zoom.
 
@@ -136,7 +136,7 @@ Selected Work's folder metadata and visible file-type labels also failed. This i
 
 **Criteria:** 2.1.1 Keyboard; 2.5.7 Dragging Movements for authored window dragging. The exact accessibility of the browser-provided CSS resize affordance also needs cross-browser checking.
 
-**Locations:** [WindowFrame.tsx](../src/windows/WindowFrame.tsx), [useDesktopWindows.ts](../src/hooks/useDesktopWindows.ts), [windows.css](../src/styles/windows.css).
+**Locations:** [WindowFrame.tsx](../../src/windows/WindowFrame.tsx), [useDesktopWindows.ts](../../src/hooks/useDesktopWindows.ts), [windows.css](../../src/styles/windows.css).
 
 **Fix:** Add accessible window commands for movement and useful layout positions/sizes, operable by both keyboard and individual pointer clicks. If arbitrary positioning remains functionality, provide an equivalent way to achieve it; a single maximize button alone does not reproduce all movement.
 
@@ -152,7 +152,7 @@ Selected Work's folder metadata and visible file-type labels also failed. This i
 
 **Criterion:** 4.1.3 Status Messages for the displayed success message. Silent failure is an additional usability problem.
 
-**Location:** [ContactDetails.tsx](../src/features/settings/ContactDetails.tsx) and its hidden status content at line 47.
+**Location:** [ContactDetails.tsx](../../src/features/about/ContactDetails.tsx) and its hidden status content at line 47.
 
 **Fix:** Add a persistent, initially empty `role="status"` region outside the hidden icon wrapper. Announce success concisely and expose an actionable failure message with a way to select/copy the address manually. Keep focus on the initiating button.
 
@@ -168,7 +168,7 @@ Selected Work's folder metadata and visible file-type labels also failed. This i
 
 **Criterion:** 1.4.13 Content on Hover or Focus, particularly hoverability. Whether a specific tooltip overlaps other content affects the dismissibility exception; the hoverability problem does not depend on that exception.
 
-**Locations:** [dock.css](../src/styles/dock.css), [useDockMagnification.ts](../src/desktop/useDockMagnification.ts).
+**Locations:** [dock.css](../../src/styles/dock.css), [useDockMagnification.ts](../../src/desktop/useDockMagnification.ts).
 
 **Fix:** Maintain visibility while the pointer is over either the trigger or the tooltip, allow Escape dismissal, and keep the tooltip visible until hover/focus is removed or the user dismisses it. Existing button names already supply accessible labels; avoid duplicate announcements when revising the tooltip.
 
@@ -213,7 +213,7 @@ The original audit identified screen-reader speech and announcement volume, imag
 alternatives, structure and accessible names, the updating clock, and broader
 browser/preference coverage as follow-up areas. The image and structure reviews
 were completed on 23 September; the whole-window live region has also been
-removed. The [current checklist](accessibility.md#remaining-verification) tracks
+removed. The [current checklist](../accessibility.md#remaining-verification) tracks
 remaining work without duplicating it here. External project sites remain outside
 the audit scope.
 
@@ -225,4 +225,4 @@ the audit scope.
 4. Add non-drag window controls, accessible copy feedback, and persistent/dismissible tooltips.
 5. Add focused browser regression checks for these behaviors and complete assistive-technology testing before making a conformance claim.
 
-The original audit changed documentation only. A01–A08 were subsequently implemented locally as recorded above. Broader verification remains outstanding in the [current accessibility record](accessibility.md). This historical report does not certify conformance. See the [changelog](../CHANGELOG.md) for implementation history.
+The original audit changed documentation only. A01–A08 were subsequently implemented locally as recorded above. Broader verification remains outstanding in the [current accessibility record](../accessibility.md). This historical report does not certify conformance. See the [changelog](../../CHANGELOG.md) for implementation history.

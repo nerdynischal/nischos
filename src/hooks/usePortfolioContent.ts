@@ -9,9 +9,8 @@ import {
   fetchProjects,
   fetchSettingsSections,
   hasSupabaseConfig,
-  mergeProjects,
-  mergeSettingsSections,
 } from '../lib/supabase'
+import { mergeProjects, mergeSettingsSections } from '../lib/contentMapping'
 import type { BlogPostSummary } from '../content/types'
 
 export type SupabaseLoadStatus = 'loading' | 'connected' | 'fallback'

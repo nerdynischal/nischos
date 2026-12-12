@@ -10,14 +10,14 @@ import type { DesktopWindow } from '../types'
 // while keeping successfully imported modules in the browser cache.
 function createReaders() {
   return {
-    BlogWindow: lazy(() =>
-      import('../features/blog/BlogWindow').then((module) => ({ default: module.BlogWindow })),
+    NotesWindow: lazy(() =>
+      import('../features/notes/NotesWindow').then((module) => ({ default: module.NotesWindow })),
     ),
     ProjectWindow: lazy(() =>
       import('../features/projects/ProjectWindow').then((module) => ({ default: module.ProjectWindow })),
     ),
-    SettingsWindow: lazy(() =>
-      import('../features/settings/SettingsWindow').then((module) => ({ default: module.SettingsWindow })),
+    AboutWindow: lazy(() =>
+      import('../features/about/AboutWindow').then((module) => ({ default: module.AboutWindow })),
     ),
     LegacyWorkWindow: lazy(() =>
       import('../features/projects/LegacyWorkWindow').then((module) => ({ default: module.LegacyWorkWindow })),
@@ -58,7 +58,7 @@ function WindowAttempt(props: WindowContentProps) {
 }
 
 function WindowReader({
-  readers: { BlogWindow, ProjectWindow, SettingsWindow, LegacyWorkWindow, LegacyCaseStudyWindow },
+  readers: { NotesWindow, ProjectWindow, AboutWindow, LegacyWorkWindow, LegacyCaseStudyWindow },
   desktopWindow,
   projects,
   posts,
@@ -98,7 +98,7 @@ function WindowReader({
   if (category === 'blog') {
     if (refId && !posts.some((item) => item.id === refId)) return unavailable()
     return (
-      <BlogWindow
+      <NotesWindow
         isMobile={isMobile}
         posts={posts}
         selectedPostId={desktopWindow.refId}
@@ -109,7 +109,7 @@ function WindowReader({
 
   if (refId && !settingsSections.some((item) => item.id === refId)) return unavailable()
   return (
-    <SettingsWindow
+    <AboutWindow
       activeSection={desktopWindow.refId}
       onChangeSection={onChangeSection}
       settingsSections={settingsSections}

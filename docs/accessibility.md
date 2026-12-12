@@ -7,7 +7,7 @@ This is the current accessibility record for nischOS. The eight original finding
 reviews are complete within the scope below. Broader assistive-technology and
 browser verification remains outstanding; this is not a conformance statement.
 
-The [16 September audit](accessibility-audit-2026-09-16.md) preserves the original
+The [16 September audit](audits/accessibility-audit-2026-09-16.md) preserves the original
 reproductions, criteria, measurements and dated remediation evidence. The
 [changelog](../CHANGELOG.md) records implementation history. Use this document for
 current status and remaining work rather than the historical audit’s defect text.

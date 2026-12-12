@@ -3,7 +3,7 @@ import type { SettingsSection } from '../../content/types'
 import { WindowTitleContext } from '../../windows/WindowTitleContext'
 
 /** Owns About's list/detail navigation, focus restoration and window title. */
-export function useSettingsNavigation(
+export function useAboutNavigation(
   section: SettingsSection | undefined,
   activeSection: string | undefined,
   onChangeSection: (id?: string) => void,

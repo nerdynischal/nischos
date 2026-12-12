@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { ResolvedTheme } from './theme'
 
-export type ThemeContextValue = {
+type ThemeContextValue = {
   resolvedTheme: ResolvedTheme
   toggleTheme: () => void
 }

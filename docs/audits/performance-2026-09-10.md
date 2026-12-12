@@ -2,8 +2,8 @@
 
 This is a historical measurement record. “Current” below refers to the
 10 September measurement build, not the latest checkout. Later changes and
-validation are recorded in the [changelog](../CHANGELOG.md); accessibility
-verification is tracked separately in the [current accessibility record](accessibility.md).
+validation are recorded in the [changelog](../../CHANGELOG.md); accessibility
+verification is tracked separately in the [current accessibility record](../accessibility.md).
 
 ## Method
 

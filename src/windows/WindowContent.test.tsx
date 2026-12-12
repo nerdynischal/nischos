@@ -12,8 +12,8 @@ vi.mock('../features/projects/ProjectWindow', () => ({
     return <p>Project recovered</p>
   },
 }))
-vi.mock('../features/blog/BlogWindow', () => ({
-  BlogWindow: () => <input aria-label="Notes" />,
+vi.mock('../features/notes/NotesWindow', () => ({
+  NotesWindow: () => <input aria-label="Notes" />,
 }))
 
 it('keeps sibling windows mounted through a failure, repeated error and successful retry', async () => {

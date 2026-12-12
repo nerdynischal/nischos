@@ -1,8 +1,8 @@
 import type { Project } from './types'
 
-export const DEFAULT_PROJECT_SORT_ORDER = 1000
+const DEFAULT_PROJECT_SORT_ORDER = 1000
 
-export function compareProjectOrder(left: Project, right: Project) {
+function compareProjectOrder(left: Project, right: Project) {
   return left.sortOrder - right.sortOrder || left.id.localeCompare(right.id)
 }
 

@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { expect, it, vi } from 'vitest'
 import { posts } from '../../content'
 import { loadPostContent } from './postContentCache'
-import { BlogWindow } from './BlogWindow'
+import { NotesWindow } from './NotesWindow'
 import { WindowTitleContext } from '../../windows/WindowTitleContext'
 
 vi.mock('./postContentCache', () => ({ loadPostContent: vi.fn() }))
@@ -20,7 +20,7 @@ it('opens a mobile note and returns to its list row with focus restored', () => 
     const [id, setId] = useState<string>()
     return (
       <WindowTitleContext value={setTitle}>
-        <BlogWindow isMobile posts={posts} selectedPostId={id} onSelectPost={setId} />
+        <NotesWindow isMobile posts={posts} selectedPostId={id} onSelectPost={setId} />
       </WindowTitleContext>
     )
   }
@@ -42,7 +42,7 @@ it('opens a mobile note and returns to its list row with focus restored', () => 
     expect(document.activeElement).toBe(row)
     expect(rowFocus).toHaveBeenLastCalledWith({ preventScroll: true })
     expect(setTitle).toHaveBeenLastCalledWith(null)
-    act(() => root.render(<BlogWindow posts={[]} onSelectPost={vi.fn()} />))
+    act(() => root.render(<NotesWindow posts={[]} onSelectPost={vi.fn()} />))
     expect(host.textContent).toContain('No notes yet')
   } finally {
     act(() => root.unmount())
@@ -58,9 +58,9 @@ it('defers the mobile note body until the reader becomes visible', async () => {
   const root = createRoot(document.createElement('div'))
   const summaries = [{ ...posts[0], contentMarkdown: undefined }]
   try {
-    await act(async () => root.render(<BlogWindow posts={summaries} isMobile onSelectPost={vi.fn()} />))
+    await act(async () => root.render(<NotesWindow posts={summaries} isMobile onSelectPost={vi.fn()} />))
     expect(loadPostContent).not.toHaveBeenCalled()
-    await act(async () => root.render(<BlogWindow posts={summaries} isMobile={false} onSelectPost={vi.fn()} />))
+    await act(async () => root.render(<NotesWindow posts={summaries} isMobile={false} onSelectPost={vi.fn()} />))
     await act(async () => { await vi.dynamicImportSettled() })
     expect(loadPostContent).toHaveBeenCalledExactlyOnceWith(summaries[0].id)
   } finally {

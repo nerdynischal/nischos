@@ -7,8 +7,13 @@
 @import './projects.css';
 @import './legacy-work.css';
 @import './legacy-image-viewer.css';
-@import './blog.css';
-@import './settings.css';
+@import './notes.css';
+@import './about/layout.css';
+@import './about/contact.css';
+@import './about/footer-and-lists.css';
+@import './about/toolkit.css';
+@import './about/contact-motion.css';
+@import './about/values.css';
 @import './dock.css';
 @import './responsive-base.css';
 @import './theme/shell.css';

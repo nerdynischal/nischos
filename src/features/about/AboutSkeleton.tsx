@@ -1,7 +1,7 @@
 import type { SettingsSection } from '../../content/types'
 import { SkeletonText as Text } from '../../components/ContentSkeleton'
 
-export function SettingsSkeleton({ sections, activeSection }: { sections: SettingsSection[]; activeSection?: string }) {
+export function AboutSkeleton({ sections, activeSection }: { sections: SettingsSection[]; activeSection?: string }) {
   const section = sections.find((item) => item.id === activeSection) ?? sections[0]
   if (!section) return null
   return <div className="settings-window" data-mobile-detail={Boolean(activeSection)}>

@@ -25,5 +25,5 @@ Keep keyboard focus indicators visible, including the desktop skip link.
 `scripts/contrast.test.ts`; these targeted checks do not cover every rendered
 state. Consult the [current accessibility record](../../../docs/accessibility.md)
 for remaining contrast, forced-colors and browser checks, and the
-[historical A02 evidence](../../../docs/accessibility-audit-2026-09-16.md#a02--high-dark-theme-secondary-metadata-fails-text-contrast)
+[historical A02 evidence](../../../docs/audits/accessibility-audit-2026-09-16.md#a02--high-dark-theme-secondary-metadata-fails-text-contrast)
 for the measured surfaces behind the existing corrections.

@@ -89,8 +89,9 @@ projects can be inserted without renumbering the whole collection.
 The checked-in schema contains the current read model. Running it preserves legacy tables and content. Project metadata uses `type`; the current migration backfills it from the obsolete `category` column before removing that column.
 
 The browser loads Supabase’s PostgREST client for public table reads in
-`src/lib/supabase.ts`, with its database shape
-in `src/lib/database.types.ts`. Regenerate that type after future schema changes
+`src/lib/supabase.ts`. The functions in `src/lib/contentMapping.ts` convert rows
+to site content and merge local fallbacks. The database types live in
+`src/lib/database.types.ts`. Regenerate them after future schema changes
 if you adopt the Supabase CLI.
 
 ### Project media
@@ -196,11 +197,13 @@ For an existing Supabase table created before Markdown and pinning support exist
   and `content/remote-media.json` maps remote images to local mirrors.
 - `src/content/types.ts` defines the shared portfolio content model; `src/content.ts` assembles project manifests with the checked-in notes and profile fallback.
 - `src/features/entry` contains the lock screen, session persistence, and its isolated water-ripple renderer.
-- The remaining `src/features` folders contain the Notes, Project, and About window content.
+- `src/features/notes`, `src/features/projects` and `src/features/about` contain the corresponding windows and their tests. The internal window IDs `blog` and `settings` are unchanged.
 - `src/desktop` contains desktop icons, dock behavior, and artwork.
 - `src/windows` contains reusable window framing, move/resize controls and viewport geometry.
+- `docs/audits` contains dated reviews, performance measurements and supporting screenshots.
 - `docs/accessibility.md` tracks completed accessibility work, evidence and remaining checks.
 - `src/theme` contains the persisted system/light/dark preference model and document theme synchronization.
+- `src/styles/about` groups About styles by section. The import order in `src/styles/app.css` preserves the cascade.
 - `src/styles/tokens` contains the semantic light and dark palettes; `src/styles/theme` contains component-scoped theme rendering.
 - `src/assets/fonts` contains the locally bundled Geist fonts and their license.
 - `public` contains the favicon and app artwork.
@@ -209,8 +212,8 @@ The Markdown notes reader is lazy-loaded so its rendering dependencies are not p
 
 Project, About, and Selected Work readers are also lazy-loaded. Desktop and dock
 metadata for archived projects lives in `src/content/legacyProjectSummaries.ts`;
-their full case-study bodies load from `src/content/legacyProjects.ts` only when
-a case study is opened. Window dragging paints coordinates once per animation
+each case study has its own file in `src/content/caseStudies`. The archive in
+`src/content/legacyProjects.ts` loads only when a case study is opened. Window dragging paints coordinates once per animation
 frame and commits React state on release, using measured window dimensions.
 
 ### Responsive media
@@ -269,22 +272,22 @@ consistent between the launchers and window controls.
 
 [Accessibility: status and verification](docs/accessibility.md) is the single
 current checklist, including image and structure review evidence. The
-[original audit](docs/accessibility-audit-2026-09-16.md) remains as historical
+[original audit](docs/audits/accessibility-audit-2026-09-16.md) remains as historical
 reproduction evidence. Screen-reader speech, native zoom, additional browsers and
 some content/preference states still need verification; passing automated checks
 does not establish conformance.
 
 ## Checks
 
-The [12 December release audit](docs/audit-2026-12-12.md) covers nischOS 1.10.0,
+The [12 December release audit](docs/audits/audit-2026-12-12.md) covers nischOS 1.10.0,
 including test results, dependency checks, bundle sizes and remaining work.
-See the [21 November audit](docs/audit-2026-11-21.md) for earlier findings.
+See the [21 November audit](docs/audits/audit-2026-11-21.md) for earlier findings.
 
 For browser profiling, run `npm run dev -- --config scripts/profile-vite.config.ts`
 and open `/scripts/profile-desktop.html`. This developer-only page records React
 render time, commits, animation-frame intervals, and supported long-task events
 while dragging actual windows. It is not included in production builds. See
-[the measured optimisation results](docs/performance-2026-09-10.md) for the
+[the measured optimisation results](docs/audits/performance-2026-09-10.md) for the
 workload, baseline comparison, and limits of these measurements.
 
 Run the complete pre-commit check:

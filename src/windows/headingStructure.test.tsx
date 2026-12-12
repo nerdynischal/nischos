@@ -4,19 +4,19 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { projects, posts, settingsSections } from '../content'
 import { legacyProjects } from '../content/legacyProjects'
-import { BlogWindow } from '../features/blog/BlogWindow'
-import { usePostContent } from '../features/blog/usePostContent'
+import { NotesWindow } from '../features/notes/NotesWindow'
+import { usePostContent } from '../features/notes/usePostContent'
 import { ProjectWindow } from '../features/projects/ProjectWindow'
 import { LegacyProjectWindow } from '../features/projects/LegacyProjectWindow'
 import { LegacyWorkWindow } from '../features/projects/LegacyWorkWindow'
-import { SettingsWindow } from '../features/settings/SettingsWindow'
+import { AboutWindow } from '../features/about/AboutWindow'
 import { EmptyState } from '../components/EmptyState'
 import { AppErrorBoundary } from '../components/AppErrorBoundary'
 import { WindowFrame } from './WindowFrame'
 import { WindowSkeleton } from './WindowSkeleton'
 import type { WindowCategory } from '../types'
 
-vi.mock('../features/blog/usePostContent', () => ({ usePostContent: vi.fn() }))
+vi.mock('../features/notes/usePostContent', () => ({ usePostContent: vi.fn() }))
 
 let roots: Root[] = []
 beforeEach(() => {
@@ -77,14 +77,14 @@ it.each([
   ]],
 ])('renders Markdown sections beneath the note title: %s', async (markdown, expected) => {
   vi.mocked(usePostContent).mockReturnValue({ status: 'ready', markdown: `# ${posts[0].title}\n\n${markdown}`, retry: vi.fn() })
-  const host = await renderReader(frame('blog', 'Notes', <BlogWindow posts={[posts[0]]} onSelectPost={vi.fn()} />))
+  const host = await renderReader(frame('blog', 'Notes', <NotesWindow posts={[posts[0]]} onSelectPost={vi.fn()} />))
   expect(headings(host)).toEqual([['h1', posts[0].title], ...expected])
   expect(headings(host.querySelector('nav')!)).toEqual([])
 })
 
 it.each(['loading', 'error', 'fallback'] as const)('keeps the note title during %s', async (status) => {
   vi.mocked(usePostContent).mockReturnValue({ id: posts[0].id, attempt: 0, status, markdown: '## Saved section', retry: vi.fn() })
-  const host = await renderReader(<BlogWindow posts={[posts[0]]} onSelectPost={vi.fn()} />)
+  const host = await renderReader(<NotesWindow posts={[posts[0]]} onSelectPost={vi.fn()} />)
   expect(headings(host)).toEqual(status === 'fallback'
     ? [['h1', posts[0].title], ['h2', 'Saved section']]
     : [['h1', posts[0].title]])
@@ -128,7 +128,7 @@ it('gives every case study an H1 and H2 section titles', () => {
 })
 
 it.each(settingsSections)('keeps Settings section $id above its groups and tools', (section) => {
-  const host = render(frame('settings', 'About', <SettingsWindow activeSection={section.id} settingsSections={settingsSections} onChangeSection={vi.fn()} />))
+  const host = render(frame('settings', 'About', <AboutWindow activeSection={section.id} settingsSections={settingsSections} onChangeSection={vi.fn()} />))
   // CSS displays the mobile header or the desktop profile heading, never both.
   expect(headings(host.querySelector('.settings-mobile-header')!)).toEqual([
     ['h1', section.displaySubtitle ?? section.displayTitle ?? section.label],
@@ -143,15 +143,15 @@ it.each(settingsSections)('keeps Settings section $id above its groups and tools
 })
 
 it('gives standalone empty and missing-content states a top-level heading', () => {
-  expect(headings(render(<BlogWindow posts={[]} onSelectPost={vi.fn()} />))).toEqual([['h1', 'No notes yet']])
-  expect(headings(render(<SettingsWindow activeSection="about" settingsSections={[]} onChangeSection={vi.fn()} />))).toEqual([['h1', 'About unavailable']])
+  expect(headings(render(<NotesWindow posts={[]} onSelectPost={vi.fn()} />))).toEqual([['h1', 'No notes yet']])
+  expect(headings(render(<AboutWindow activeSection="about" settingsSections={[]} onChangeSection={vi.fn()} />))).toEqual([['h1', 'About unavailable']])
   expect(headings(render(frame('project', 'Missing', <EmptyState title="Project missing" body="This app moved somewhere else." />))))
     .toEqual([['h1', 'Project missing']])
 })
 
 it('provides mobile list headings when the Notes and Settings detail panes are hidden', () => {
-  const notes = render(<BlogWindow posts={posts} onSelectPost={vi.fn()} />)
-  const settings = render(<SettingsWindow settingsSections={settingsSections} onChangeSection={vi.fn()} />)
+  const notes = render(<NotesWindow posts={posts} onSelectPost={vi.fn()} />)
+  const settings = render(<AboutWindow settingsSections={settingsSections} onChangeSection={vi.fn()} />)
   for (const [host, name] of [[notes, 'Notes'], [settings, 'About']] as const) {
     expect(host.querySelector('[data-mobile-detail="false"]')).not.toBeNull()
     expect(host.querySelector('nav > h1.mobile-list-heading')?.textContent).toBe(name)

@@ -1,17 +1,17 @@
 import { ChevronLeft } from 'lucide-react'
 import type { SettingsSection } from '../../content/types'
 import { EmptyState } from '../../components/EmptyState'
-import { useSettingsNavigation } from './useSettingsNavigation'
+import { useAboutNavigation } from './useAboutNavigation'
 import { ContactDetails } from './ContactDetails'
 import { ProfilePortrait } from './ProfilePortrait'
-import { SettingsSidebar } from './SettingsSidebar'
+import { AboutSidebar } from './AboutSidebar'
 import { ToolkitSection } from './ToolkitSection'
 import { ValuesSection } from './ValuesSection'
 import { withOsVersion } from '../../lib/appVersion'
 
 const GITHUB_PROFILE_URL = 'https://github.com/nerdynischal'
 
-export function SettingsWindow({
+export function AboutWindow({
   activeSection,
   onChangeSection,
   settingsSections,
@@ -24,7 +24,7 @@ export function SettingsWindow({
   const {
     containerRef, backRef, value, valueNavigation, showMobileDetail,
     hasMobileNavigation, selectSection, selectValue, goBack, returnToValues,
-  } = useSettingsNavigation(section, activeSection, onChangeSection)
+  } = useAboutNavigation(section, activeSection, onChangeSection)
   const details = section?.id === 'about' ? withOsVersion(section.details) : section?.details
 
   if (!section) {
@@ -33,7 +33,7 @@ export function SettingsWindow({
 
   return (
     <div ref={containerRef} className="settings-window" data-mobile-detail={showMobileDetail} data-mobile-navigation={hasMobileNavigation}>
-      <SettingsSidebar
+      <AboutSidebar
         activeSectionId={section.id}
         onChangeSection={selectSection}
         sections={settingsSections}
