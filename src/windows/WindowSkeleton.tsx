@@ -5,12 +5,11 @@ import { NoteLines, SkeletonFrame, SkeletonText as Text } from '../components/Co
 import { ProjectSkeleton, FolderSkeleton } from '../features/projects/ProjectSkeleton'
 import { SettingsSkeleton } from '../features/settings/SettingsSkeleton'
 
-export function WindowSkeleton({ desktopWindow, projects, posts, settingsSections, activeSection }: {
+export function WindowSkeleton({ desktopWindow, projects, posts, settingsSections }: {
   desktopWindow: DesktopWindow
   projects: Project[]
   posts: BlogPostSummary[]
   settingsSections: SettingsSection[]
-  activeSection: string
 }) {
   const { category, refId, title } = desktopWindow
   const legacyProject = legacyProjectSummaries.find((project) => project.id === refId)
@@ -18,7 +17,7 @@ export function WindowSkeleton({ desktopWindow, projects, posts, settingsSection
   return <SkeletonFrame label={`Opening ${title}…`} className="window-skeleton">
     {category === 'folder' ? <FolderSkeleton projects={legacyProjectSummaries} />
       : category === 'project' ? project && <ProjectSkeleton project={project} legacy={Boolean(legacyProject)} hasLinkedPost={posts.some((post) => post.id === project.postId)} />
-      : category === 'settings' ? <SettingsSkeleton sections={settingsSections} activeSection={activeSection} />
+      : category === 'settings' ? <SettingsSkeleton sections={settingsSections} activeSection={refId} />
       : <BlogSkeleton posts={posts} selectedPostId={refId} />}
   </SkeletonFrame>
 }

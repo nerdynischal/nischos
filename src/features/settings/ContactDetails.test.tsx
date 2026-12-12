@@ -112,3 +112,18 @@ it('shows a five-second toast while retaining the accessible success message', a
     vi.useRealTimers()
   }
 })
+
+it('uses visible contact text for names and describes the actions separately', () => {
+  const button = container.querySelector('button.contact-row')!
+  const link = container.querySelector('a.contact-row')!
+  for (const row of [button, link]) {
+    expect(row.hasAttribute('aria-label')).toBe(false)
+    expect(row.querySelector('.contact-action-indicator')?.getAttribute('aria-hidden')).toBe('true')
+  }
+  expect(button.getAttribute('aria-description')).toBe('Copy to clipboard')
+  expect(button.querySelector('.contact-row-label')?.textContent).toBe('Email')
+  expect(button.querySelector('.contact-row-value > span')?.textContent).toBe(email)
+  expect(link.getAttribute('aria-description')).toBe('Opens in a new tab')
+  expect(link.querySelector('.contact-row-label')?.textContent).toBe('GitHub')
+  expect(link.querySelector('.contact-row-value > span')?.textContent).toBe('github.com/example')
+})

@@ -35,6 +35,7 @@ describe('local fallback content', () => {
   it('does not expose placeholder contact information or example links', () => {
     const serializedContent = JSON.stringify({ posts, projects, settingsSections })
 
+    expect(serializedContent).not.toContain('@example.test')
     expect(serializedContent).not.toContain('hello@example.com')
     expect(serializedContent).not.toContain('https://example.com')
   })
@@ -78,19 +79,18 @@ describe('local fallback content', () => {
     expect(toolkit?.toolGroups?.flatMap((group) => group.tools)).toHaveLength(17)
   })
 
-  it('provides safe dummy contact destinations for interaction testing', () => {
+  it('shows the public email and GitHub profile without an empty LinkedIn row', () => {
     const contact = settingsSections.find((section) => section.id === 'contact')
 
     expect(contact).toMatchObject({
       displaySubtitle: 'Get in touch',
       details: [
-        { label: 'Email', value: 'test@example.test' },
+        { label: 'Email', value: 'nischal.design@gmail.com' },
         {
-          label: 'LinkedIn',
-          value: 'linkedin.com',
-          href: 'https://www.linkedin.com/',
+          label: 'GitHub',
+          value: 'github.com/nerdynischal',
+          href: 'https://github.com/nerdynischal',
         },
-        { label: 'GitHub', value: 'github.com', href: 'https://github.com/' },
       ],
     })
   })

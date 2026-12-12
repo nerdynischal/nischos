@@ -757,12 +757,6 @@
   margin: 0;
 }
 
-.settings-detail .value-placeholder-label {
-  margin-bottom: var(--space-2);
-  color: var(--text-tertiary);
-  font-size: var(--type-meta-size);
-}
-
 @media (max-width: 760px) {
   .values-back { display: none; }
 }

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import {
-  DEFAULT_SETTINGS_SECTION_ID,
   posts as fallbackPosts,
   projects as fallbackProjects,
   settingsSections as fallbackSettingsSections,
@@ -19,7 +18,6 @@ export type SupabaseLoadStatus = 'loading' | 'connected' | 'fallback'
 
 export function usePortfolioContent() {
   const [settingsSections, setSettingsSections] = useState(fallbackSettingsSections)
-  const [activeSection, setActiveSection] = useState(DEFAULT_SETTINGS_SECTION_ID)
   const [projects, setProjects] = useState(fallbackProjects)
   const [posts, setPosts] = useState<BlogPostSummary[]>(fallbackPosts)
   const [supabaseStatus, setSupabaseStatus] = useState<SupabaseLoadStatus>(
@@ -31,41 +29,67 @@ export function usePortfolioContent() {
 
     if (!hasSupabaseConfig) return
 
-    async function loadRemoteContent() {
-      // Apply each collection as soon as it arrives; status still describes all three.
-      const results = await Promise.allSettled([
-        fetchProjects().then((items) => {
-          if (!ignore && items.length) setProjects(mergeProjects(items))
-          return items
-        }),
-        fetchPostSummaries().then((items) => {
-          if (!ignore && items.length) setPosts(items)
-          return items
-        }),
-        fetchSettingsSections().then((items) => {
-          if (!ignore && items.length) {
-            const merged = mergeSettingsSections(items)
-            setSettingsSections(merged)
-            setActiveSection((current) =>
-              merged.some((section) => section.id === current) ? current : merged[0].id,
-            )
-          }
-          return items
-        }),
-      ])
+    // Keep successful reads across retries, including genuinely empty tables.
+    const loaders = [
+      () => fetchProjects().then((items) => {
+        if (!ignore && items.length) setProjects(mergeProjects(items))
+        return items
+      }),
+      () => fetchPostSummaries().then((items) => {
+        if (!ignore && items.length) setPosts(items)
+        return items
+      }),
+      () => fetchSettingsSections().then((items) => {
+        if (!ignore && items.length) {
+          setSettingsSections(mergeSettingsSections(items))
+        }
+        return items
+      }),
+    ]
+    const requests: (Promise<unknown[]> | undefined)[] = []
+    let loading = false
+    let reconnectPending = false
+    let retryTimer: number | undefined
+
+    async function loadRemoteContent(allowDelayedRetry = false) {
+      if (loading) {
+        reconnectPending = true
+        return
+      }
+      if (loaders.every((_, index) => requests[index])) return
+      window.clearTimeout(retryTimer)
+      loading = true
+      setSupabaseStatus('loading')
+      const results = await Promise.allSettled(
+        loaders.map((load, index) => requests[index] ??= load()),
+      )
       if (ignore) return
 
+      loading = false
+      results.forEach((result, index) => {
+        if (result.status === 'rejected') requests[index] = undefined
+      })
       reportLoadFailure('projects', results[0])
       reportLoadFailure('notes', results[1])
       reportLoadFailure('settings sections', results[2])
 
       setSupabaseStatus(getSupabaseLoadStatus(results))
+      if (reconnectPending) {
+        reconnectPending = false
+        void loadRemoteContent()
+      } else if (allowDelayedRetry && requests.includes(undefined)) {
+        retryTimer = window.setTimeout(() => void loadRemoteContent(), 5000)
+      }
     }
 
-    void loadRemoteContent()
+    const onReconnect = () => void loadRemoteContent()
+    window.addEventListener('online', onReconnect)
+    void loadRemoteContent(true)
 
     return () => {
       ignore = true
+      window.clearTimeout(retryTimer)
+      window.removeEventListener('online', onReconnect)
     }
   }, [])
 
@@ -74,8 +98,6 @@ export function usePortfolioContent() {
     posts,
     settingsSections,
     supabaseStatus,
-    activeSection,
-    setActiveSection,
   }
 }
 

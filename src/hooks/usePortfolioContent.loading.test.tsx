@@ -48,3 +48,40 @@ describe('independent portfolio loading', () => {
     }
   })
 })
+
+it('retries only failed reads once, then recovers on reconnect without a reload', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  vi.useFakeTimers()
+  vi.clearAllMocks()
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  vi.mocked(fetchProjects).mockResolvedValue(projects)
+  vi.mocked(fetchSettingsSections).mockResolvedValue(settingsSections)
+  vi.mocked(fetchPostSummaries)
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockRejectedValueOnce(new Error('still offline'))
+    .mockResolvedValue(posts)
+  let status = ''
+  function Harness() {
+    const content = usePortfolioContent()
+    useLayoutEffect(() => { status = content.supabaseStatus })
+    return null
+  }
+  const root = createRoot(document.createElement('div'))
+  try {
+    await act(async () => root.render(<Harness />))
+    expect(status).toBe('fallback')
+    await act(async () => { await vi.advanceTimersByTimeAsync(20_000) })
+    expect(fetchPostSummaries).toHaveBeenCalledTimes(2)
+    expect(status).toBe('fallback')
+    await act(async () => { window.dispatchEvent(new Event('online')) })
+    expect(status).toBe('connected')
+    await act(async () => { window.dispatchEvent(new Event('online')) })
+    expect(fetchPostSummaries).toHaveBeenCalledTimes(3)
+    expect(fetchProjects).toHaveBeenCalledTimes(1)
+    expect(fetchSettingsSections).toHaveBeenCalledTimes(1)
+  } finally {
+    act(() => root.unmount())
+    warn.mockRestore()
+    vi.useRealTimers()
+  }
+})

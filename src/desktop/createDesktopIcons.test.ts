@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Project } from '../content/types'
 import { getProjectWindowId, LEGACY_WORK_APP, SYSTEM_APPS } from './appRegistry'
-import { createDesktopIcons } from './createDesktopIcons'
+import { createDesktopIcons, shortcutsFit } from './createDesktopIcons'
 
 const project: Project = {
   id: 'project',
@@ -45,5 +45,36 @@ describe('desktop app registry', () => {
 
   it('creates stable project window IDs', () => {
     expect(getProjectWindowId('keyform')).toBe('project:keyform')
+  })
+})
+
+describe('desktop shortcut layout', () => {
+  const icons = createDesktopIcons(Array.from({ length: 7 }, (_, index) => ({
+    ...project, id: String(index), sortOrder: index,
+  })))
+  const sizes = icons.map(() => ({ offsetWidth: 98, offsetHeight: 114 }))
+
+  it('keeps the spaced desktop layout where it fits', () => {
+    expect(shortcutsFit(icons, sizes, 1440, 860, 748)).toBe(true)
+    expect(shortcutsFit(icons, sizes, 1024, 728, 616)).toBe(true)
+  })
+
+  it('uses the grid on short screens and for overlapping buttons', () => {
+    expect(shortcutsFit(icons, sizes, 844, 350, 238)).toBe(false)
+    expect(shortcutsFit(icons, sizes, 768, 560, 448)).toBe(false)
+  })
+
+  it('allows for wrapped titles, menu clearance and reserved dock space', () => {
+    const wrapped = sizes.map((size) => ({ ...size, offsetHeight: 145 }))
+    expect(shortcutsFit(icons, wrapped, 1024, 728, 616)).toBe(false)
+    expect(shortcutsFit([{ ...icons[0], y: 5 }], sizes, 1440, 860, 748)).toBe(false)
+    expect(shortcutsFit([{ ...icons[0], y: 85 }], sizes, 1440, 860, 748)).toBe(false)
+  })
+
+  it('uses the grid when new projects outgrow the arranged positions', () => {
+    const expanded = createDesktopIcons(Array.from({ length: 9 }, (_, index) => ({
+      ...project, id: String(index), sortOrder: index,
+    })))
+    expect(shortcutsFit(expanded, expanded.map(() => sizes[0]), 1920, 1040, 928)).toBe(false)
   })
 })

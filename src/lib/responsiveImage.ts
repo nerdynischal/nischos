@@ -11,9 +11,14 @@ type ImageMetadata = {
 const media: Record<string, ImageMetadata> = generatedMedia
 
 /** Unknown media retain their original URL. Mirrored remote images use local variants. */
-export function responsiveImage(source: string, sizes: string, baseUrl = import.meta.env.BASE_URL) {
+export function responsiveImage(
+  source: string,
+  sizes: string,
+  baseUrl = import.meta.env.BASE_URL,
+  extraMedia?: Record<string, ImageMetadata>,
+) {
   const localSource = resolveMediaSource(source)
-  const metadata = media[localSource]
+  const metadata = media[localSource] ?? extraMedia?.[localSource]
   if (!metadata) return { src: resolveAssetUrl(localSource, baseUrl) }
 
   return {

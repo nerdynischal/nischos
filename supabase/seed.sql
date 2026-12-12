@@ -330,9 +330,8 @@ insert into public.settings_sections (
   'Get in touch',
   '',
   '[
-    {"label": "Email", "value": "test@example.test"},
-    {"label": "LinkedIn", "value": "linkedin.com", "href": "https://www.linkedin.com/"},
-    {"label": "GitHub", "value": "github.com", "href": "https://github.com/"}
+    {"label": "Email", "value": "nischal.design@gmail.com"},
+    {"label": "GitHub", "value": "github.com/nerdynischal", "href": "https://github.com/nerdynischal"}
   ]'::jsonb,
   array[]::text[],
   40

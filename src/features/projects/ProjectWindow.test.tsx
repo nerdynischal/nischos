@@ -4,7 +4,10 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { projects } from '../../content'
 import type { Project } from '../../content/types'
+import { loadScreenshot } from './loadScreenshot'
 import { ProjectWindow } from './ProjectWindow'
+
+vi.mock('./loadScreenshot', () => ({ loadScreenshot: vi.fn() }))
 
 // Keep these tests about carousel selection and failure ownership; decoding is
 // exercised separately by ScreenshotImage tests.
@@ -54,4 +57,12 @@ it('retains image failure fallbacks when navigating between failed screenshots',
   click('Show previous screenshot')
   expect(host.querySelector('.screenshot-card img')).toBeNull()
   expect(host.querySelector('.screenshot-card span')?.textContent).toBeTruthy()
+})
+
+it('waits for navigation intent before requesting the next screenshot', () => {
+  render()
+  expect(loadScreenshot).not.toHaveBeenCalled()
+  const next = host.querySelector('[aria-label="Show next screenshot"]')!
+  act(() => next.dispatchEvent(new FocusEvent('focusin', { bubbles: true })))
+  expect(loadScreenshot).toHaveBeenCalledWith('/two.png')
 })

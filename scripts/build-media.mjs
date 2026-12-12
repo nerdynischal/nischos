@@ -7,6 +7,7 @@ const root = path.resolve(import.meta.dirname, '..')
 const publicRoot = path.join(root, 'public')
 const outputRoot = path.join(publicRoot, 'optimized')
 const manifestPath = path.join(root, 'src/generated/media.json')
+const archivePath = path.join(root, 'src/generated/case-study-media.json')
 const settings = { quality: 88, effort: 4 }
 const cacheVersion = JSON.stringify({ settings, sharp: sharp.versions, version: 1 })
 
@@ -23,8 +24,17 @@ async function findImages(directory) {
 
 await mkdir(outputRoot, { recursive: true })
 await mkdir(path.dirname(manifestPath), { recursive: true })
-let previous = {}
-try { previous = JSON.parse(await readFile(manifestPath, 'utf8')) } catch { /* First build. */ }
+async function readManifest(filename) {
+  try { return JSON.parse(await readFile(filename, 'utf8')) } catch { return {} }
+}
+async function saveManifest(filename, data, previous) {
+  const contents = JSON.stringify(data, null, 2)
+  if (contents !== JSON.stringify(previous, null, 2) || !Object.keys(previous).length) {
+    await writeFile(filename, contents + '\n')
+  }
+}
+const [desktop, archive] = await Promise.all([readManifest(manifestPath), readManifest(archivePath)])
+const previous = { ...desktop, ...archive }
 const available = new Set(await readdir(outputRoot))
 const manifest = {}
 let generated = 0
@@ -58,8 +68,19 @@ for (const filename of await findImages(publicRoot)) {
   manifest[source] = { hash, width: metadata.width, height: metadata.height, variants }
 }
 
-const contents = `${JSON.stringify(manifest, null, 2)}\n`
-if (contents !== `${JSON.stringify(previous, null, 2)}\n`) await writeFile(manifestPath, contents)
+// Keep folder thumbnails available to the dock. Interior artwork is only
+// needed after a case study opens.
+const desktopMedia = {}
+const caseStudyMedia = {}
+for (const [source, metadata] of Object.entries(manifest)) {
+  const interior = source.startsWith('/project-media/legacy/') && !/\/cover\.[^/]+$/.test(source)
+  const destination = interior ? caseStudyMedia : desktopMedia
+  destination[source] = metadata
+}
+await Promise.all([
+  saveManifest(manifestPath, desktopMedia, desktop),
+  saveManifest(archivePath, caseStudyMedia, archive),
+])
 // Encoder upgrades and replaced originals change content hashes. Keep old
 // generated variants out of subsequent Vite builds; never touch source artwork.
 const referenced = new Set(Object.values(manifest).flatMap((image) =>

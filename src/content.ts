@@ -95,13 +95,12 @@ export const settingsSections: SettingsSection[] = [
     displaySubtitle: 'Get in touch',
     body: '',
     details: [
-      { label: 'Email', value: 'test@example.test' },
+      { label: 'Email', value: 'nischal.design@gmail.com' },
       {
-        label: 'LinkedIn',
-        value: 'linkedin.com',
-        href: 'https://www.linkedin.com/',
+        label: 'GitHub',
+        value: 'github.com/nerdynischal',
+        href: 'https://github.com/nerdynischal',
       },
-      { label: 'GitHub', value: 'github.com', href: 'https://github.com/' },
     ],
     items: [],
   },

@@ -16,7 +16,7 @@ it('opens mobile sections and returns focus to the chosen list row', () => {
   const root = createRoot(container)
   const setMobileTitle = vi.fn()
   function Harness() {
-    const [active, setActive] = useState('about')
+    const [active, setActive] = useState<string>()
     return (
       <WindowTitleContext value={setMobileTitle}>
         <SettingsWindow activeSection={active} onChangeSection={setActive} settingsSections={settingsSections} />
@@ -47,8 +47,9 @@ it('opens mobile sections and returns focus to the chosen list row', () => {
     expect(setMobileTitle).toHaveBeenLastCalledWith(null)
 
     vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false })))
+    backFocus.mockClear()
     act(() => values.click())
-    expect(window.getAttribute('data-mobile-detail')).toBe('false')
+    expect(backFocus).not.toHaveBeenCalled()
   } finally {
     act(() => root.unmount())
     container.remove()
@@ -62,7 +63,7 @@ it.each([false, true])('opens value details and restores focus (mobile: %s)', (m
   document.body.append(container)
   const root = createRoot(container)
   function Harness() {
-    const [active, setActive] = useState('about')
+    const [active, setActive] = useState<string>()
     return <SettingsWindow activeSection={active} onChangeSection={setActive} settingsSections={settingsSections} />
   }
   try {
@@ -71,7 +72,9 @@ it.each([false, true])('opens value details and restores focus (mobile: %s)', (m
     const items = settingsSections.find((section) => section.id === 'values')!.items
     for (const item of items) {
       act(() => Array.from(container.querySelectorAll<HTMLButtonElement>('[data-value]')).find((button) => button.dataset.value === item)!.click())
-      expect(container.querySelector('.value-description')?.textContent).toContain('Placeholder copy')
+      const description = container.querySelector('.value-description')?.textContent
+      expect(description).toBeTruthy()
+      expect(description).not.toMatch(/placeholder|more to come/i)
       expect(container.querySelector('.profile-heading h1')?.textContent).toBe(item)
       expect(container.querySelectorAll('[data-value]')).toHaveLength(0)
       const back = container.querySelector<HTMLButtonElement>(mobile ? '.settings-mobile-back' : '.values-back')!

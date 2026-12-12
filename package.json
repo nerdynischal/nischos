@@ -1,15 +1,16 @@
 {
   "name": "nischos",
   "private": true,
-  "version": "1.9.1",
+  "version": "1.10.0",
   "type": "module",
   "engines": {
     "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
-    "check": "npm run projects:check && npm run tokens:check && npm run lint && npm run test && npm run build",
+    "build": "npm run build:app",
+    "build:app": "tsc -b && vite build",
+    "check": "npm run projects:check && npm run tokens:check && npm run lint && npm run test && npm run build:app",
     "lint": "oxlint",
     "test": "vitest run",
     "project:add": "node scripts/add-project.mjs",
@@ -24,25 +25,25 @@
     "pretest": "npm run media:build"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.108.2",
-    "lucide-react": "^1.42.0",
+    "@supabase/postgrest-js": "^2.120.0",
+    "lucide-react": "^1.91.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
-    "@types/react": "^19.2.17",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^6.0.2",
+    "@vitejs/plugin-react": "^6.3.1",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
     "jsdom": "^29.1.1",
-    "oxlint": "^1.69.0",
-    "sharp": "^0.35.4",
+    "oxlint": "^1.97.0",
+    "sharp": "^0.35.6",
     "typescript": "~7.0.2",
-    "vite": "^8.1.0",
-    "vitest": "^5.1.1"
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   }
 }

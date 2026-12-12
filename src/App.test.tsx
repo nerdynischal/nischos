@@ -22,6 +22,7 @@ beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false })))
   vi.useFakeTimers()
+  history.replaceState(null, '', '/')
   window.sessionStorage.clear()
   container = document.createElement('div')
   root = createRoot(container)
@@ -59,4 +60,23 @@ describe('desktop entry preparation', () => {
     expect(container.querySelector('main')!.hidden).toBe(false)
     expect(container.querySelector('button')).toBeNull()
   })
+})
+
+it('opens shared links directly and remembers entry for this tab', () => {
+  history.replaceState(null, '', '/nischos/#/about/contact')
+  act(() => root.render(<App />))
+  expect(container.querySelector('main')).not.toBeNull()
+  expect(container.querySelector('button')).toBeNull()
+  expect(sessionStorage.getItem('nischos:entry-session')).toBe('entered')
+})
+
+it('keeps ordinary anchors locked and responds to a new share link', () => {
+  history.replaceState(null, '', '/#desktop-shortcuts')
+  act(() => root.render(<App />))
+  expect(container.querySelector('main')).toBeNull()
+  act(() => {
+    history.replaceState(null, '', '/#/projects/workout-board')
+    window.dispatchEvent(new HashChangeEvent('hashchange'))
+  })
+  expect(container.querySelector('main')).not.toBeNull()
 })

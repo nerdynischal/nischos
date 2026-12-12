@@ -40,6 +40,15 @@ function render(children: ReactNode) {
   return host
 }
 
+async function renderReader(children: ReactNode) {
+  const host = document.createElement('div')
+  const root = createRoot(host)
+  roots.push(root)
+  await act(async () => root.render(children))
+  await act(async () => { await vi.dynamicImportSettled() })
+  return host
+}
+
 function headings(host: Element) {
   // Mobile list titles are hidden on desktop, where the detail pane supplies H1.
   return [...host.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter((heading) =>
@@ -66,16 +75,16 @@ it.each([
   ['# One\n## Two\n### Three\n#### Four\n##### Five\n###### Six', [
     ['h2', 'One'], ['h3', 'Two'], ['h4', 'Three'], ['h5', 'Four'], ['h6', 'Five'], ['h6', 'Six'],
   ]],
-])('renders Markdown sections beneath the note title: %s', (markdown, expected) => {
+])('renders Markdown sections beneath the note title: %s', async (markdown, expected) => {
   vi.mocked(usePostContent).mockReturnValue({ status: 'ready', markdown: `# ${posts[0].title}\n\n${markdown}`, retry: vi.fn() })
-  const host = render(frame('blog', 'Notes', <BlogWindow posts={[posts[0]]} onSelectPost={vi.fn()} />))
+  const host = await renderReader(frame('blog', 'Notes', <BlogWindow posts={[posts[0]]} onSelectPost={vi.fn()} />))
   expect(headings(host)).toEqual([['h1', posts[0].title], ...expected])
   expect(headings(host.querySelector('nav')!)).toEqual([])
 })
 
-it.each(['loading', 'error', 'fallback'] as const)('keeps the note title during %s', (status) => {
+it.each(['loading', 'error', 'fallback'] as const)('keeps the note title during %s', async (status) => {
   vi.mocked(usePostContent).mockReturnValue({ id: posts[0].id, attempt: 0, status, markdown: '## Saved section', retry: vi.fn() })
-  const host = render(<BlogWindow posts={[posts[0]]} onSelectPost={vi.fn()} />)
+  const host = await renderReader(<BlogWindow posts={[posts[0]]} onSelectPost={vi.fn()} />)
   expect(headings(host)).toEqual(status === 'fallback'
     ? [['h1', posts[0].title], ['h2', 'Saved section']]
     : [['h1', posts[0].title]])
@@ -89,7 +98,14 @@ it('uses the Selected Work frame as the heading, without turning file labels int
   // The titlebar uses mutually exclusive desktop/mobile text spans.
   expect(title.querySelector('.window-title-desktop')?.textContent).toBe('Selected Work')
   expect(title.querySelector('.window-title-mobile')?.textContent).toBe('Selected Work')
-  expect(host.querySelectorAll('.legacy-file')).toHaveLength(legacyProjects.length)
+  const files = host.querySelectorAll('.legacy-file')
+  expect(files).toHaveLength(legacyProjects.length)
+  files.forEach((file, index) => {
+    expect(file.hasAttribute('aria-label')).toBe(false)
+    expect(file.getAttribute('aria-description')).toBe('Open case study')
+    expect(file.querySelector('strong')?.textContent).toBe(legacyProjects[index].title)
+    expect(file.querySelector('span:last-child')?.textContent).toBe(legacyProjects[index].type)
+  })
 })
 
 it('renders project sections under their title and groups each metadata term with its description', () => {
@@ -135,7 +151,7 @@ it('gives standalone empty and missing-content states a top-level heading', () =
 
 it('provides mobile list headings when the Notes and Settings detail panes are hidden', () => {
   const notes = render(<BlogWindow posts={posts} onSelectPost={vi.fn()} />)
-  const settings = render(<SettingsWindow activeSection="about" settingsSections={settingsSections} onChangeSection={vi.fn()} />)
+  const settings = render(<SettingsWindow settingsSections={settingsSections} onChangeSection={vi.fn()} />)
   for (const [host, name] of [[notes, 'Notes'], [settings, 'About']] as const) {
     expect(host.querySelector('[data-mobile-detail="false"]')).not.toBeNull()
     expect(host.querySelector('nav > h1.mobile-list-heading')?.textContent).toBe(name)
@@ -156,7 +172,7 @@ it.each([
 ] as const)('hides placeholder headings from assistive technology while opening %s', (category, refId) => {
   vi.useFakeTimers()
   const host = render(<WindowSkeleton desktopWindow={{ ...geometry, id: 'test', title: 'Preview', category, refId, z: 1 }}
-    projects={projects} posts={posts} settingsSections={settingsSections} activeSection="tools" />)
+    projects={projects} posts={posts} settingsSections={settingsSections} />)
   act(() => vi.advanceTimersByTime(180))
   expect(host.querySelector('[role="status"]')?.textContent).toBe('Opening Preview…')
   const shapes = host.querySelector('.skeleton-shapes')!

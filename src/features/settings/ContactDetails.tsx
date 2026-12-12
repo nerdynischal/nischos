@@ -81,7 +81,7 @@ function ContactRow({ detail }: { detail: SettingsDetail }) {
           className="profile-row contact-row"
           onClick={copyValue}
           aria-disabled={copyStatus === 'copying' || undefined}
-          aria-label={`Copy ${detail.label.toLowerCase()} ${detail.value}`}
+          aria-description="Copy to clipboard"
           title={copied ? 'Copied' : `Copy ${detail.label.toLowerCase()}`}
         >
           {content}
@@ -114,7 +114,7 @@ function ContactRow({ detail }: { detail: SettingsDetail }) {
       href={detail.href}
       target="_blank"
       rel="noreferrer"
-      aria-label={`${detail.label} ${detail.value} — Open in a new tab`}
+      aria-description="Opens in a new tab"
       title={`Open ${detail.label} in a new tab`}
     >
       {content}

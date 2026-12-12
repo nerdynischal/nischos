@@ -4,7 +4,11 @@ const query = vi.hoisted(() => ({
   from: vi.fn(), select: vi.fn(), order: vi.fn(), eq: vi.fn(),
   abortSignal: vi.fn(), maybeSingle: vi.fn(),
 }))
-vi.mock('@supabase/supabase-js', () => ({ createClient: () => query }))
+vi.mock('@supabase/postgrest-js', () => ({
+  PostgrestClient: class {
+    from = query.from
+  },
+}))
 
 beforeEach(() => {
   vi.resetModules()

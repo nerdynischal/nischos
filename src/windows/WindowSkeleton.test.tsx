@@ -25,7 +25,7 @@ function render(category: WindowCategory, refId?: string) {
   roots.push(root)
   act(() => root.render(<WindowSkeleton
     desktopWindow={{ id: 'preview', category, refId, title: 'Preview', x: 0, y: 0, width: 800, height: 600, z: 1 }}
-    projects={projects} posts={posts} settingsSections={settingsSections} activeSection="about"
+    projects={projects} posts={posts} settingsSections={settingsSections}
   />))
   expect(container.querySelector('.skeleton-shapes')).toBeNull()
   act(() => vi.advanceTimersByTime(180))

@@ -325,3 +325,36 @@
   from { transform: translateX(-100%); }
   to { transform: none; }
 }
+
+/* Short or crowded desktops keep the dock and menu outside the scroll area. */
+@media (width > 760px) {
+  .desktop-icons[data-grid='true'] {
+    bottom: var(--dock-reserved-space);
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    justify-items: center;
+    align-items: start;
+    align-content: safe center;
+    row-gap: clamp(var(--space-2), 4svh, var(--space-8));
+    padding: var(--space-3) 5vw;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: var(--space-3);
+  }
+
+  .desktop-icons[data-grid='true'] .desktop-icon {
+    position: static;
+    transform: none;
+  }
+}
+
+@media (width > 760px) and (height <= 430px) {
+  .desktop-icons[data-grid='true'] {
+    padding-block: var(--space-2);
+    row-gap: var(--space-2);
+  }
+
+  .desktop-icon {
+    padding-block: 2px;
+  }
+}

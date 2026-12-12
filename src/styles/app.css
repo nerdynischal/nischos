@@ -59,6 +59,7 @@
   line-height: var(--type-body-line);
 }
 
+.window-error button,
 .fatal-error-panel button {
   min-height: var(--control-height-lg);
   border: 1px solid var(--line-control);
@@ -67,4 +68,19 @@
   color: var(--text-primary);
   background: var(--surface-panel-raised);
   cursor: pointer;
+}
+
+.empty-state.window-error {
+  height: 100%;
+  overflow: auto;
+  align-content: safe center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  overflow-wrap: anywhere;
+}
+
+.window-error p {
+  margin-top: var(--space-2);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
 }

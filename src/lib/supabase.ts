@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js'
+import type { PostgrestClient } from '@supabase/postgrest-js'
 import {
   projects as fallbackProjects,
   settingsSections as fallbackSettingsSections,
@@ -68,18 +68,15 @@ const supabaseConfig = readSupabaseConfig({
 
 export const hasSupabaseConfig = Boolean(supabaseConfig)
 
-let supabaseClientPromise: Promise<SupabaseClient<Database>> | null = null
+let supabaseClientPromise: Promise<PostgrestClient<Database>> | null = null
 
 async function getSupabaseClient() {
   if (!supabaseConfig) return null
 
-  supabaseClientPromise ??= import('@supabase/supabase-js').then(({ createClient }) =>
-    createClient<Database>(supabaseConfig.url, supabaseConfig.key, {
-      auth: {
-        autoRefreshToken: false,
-        detectSessionInUrl: false,
-        persistSession: false,
-      },
+  // The portfolio only reads public tables. Load just the typed REST client.
+  supabaseClientPromise ??= import('@supabase/postgrest-js').then(({ PostgrestClient }) =>
+    new PostgrestClient<Database>(supabaseConfig.url.replace(/\/+$/, '') + '/rest/v1', {
+      headers: { apikey: supabaseConfig.key },
     }),
   ).catch((error: unknown) => {
     // A failed lazy import must not permanently prevent subsequent retries.
@@ -212,7 +209,7 @@ export function mergeSettingsSections(
         ...remoteSection,
         displayTitle: remoteSection.displayTitle ?? section.displayTitle,
         displaySubtitle: remoteSection.displaySubtitle ?? section.displaySubtitle,
-        details: mergeSettingsDetails(remoteSection.details, section.details),
+        details: mergeSettingsDetails(section.id, remoteSection.details, section.details),
         toolGroups: remoteSection.toolGroups?.length
           ? remoteSection.toolGroups
           : section.toolGroups,
@@ -223,6 +220,7 @@ export function mergeSettingsSections(
 }
 
 function mergeSettingsDetails(
+  sectionId: string,
   remoteDetails: SettingsSection['details'],
   localDetails: SettingsSection['details'],
 ) {
@@ -232,10 +230,18 @@ function mergeSettingsDetails(
     localDetails?.map((detail) => [detail.label, detail]),
   )
 
-  return remoteDetails.map((detail) => {
+  return remoteDetails.flatMap((detail) => {
     const localDetail = localDetailsByLabel.get(detail.label)
+    // Older databases may still serve the original contact test rows.
+    const value = detail.value.trim().toLowerCase()
+    if (sectionId === 'contact' && (!value || value === 'placeholder' ||
+      (detail.label === 'Email' && value === 'test@example.test') ||
+      (detail.label === 'LinkedIn' && value === 'linkedin.com') ||
+      (detail.label === 'GitHub' && value === 'github.com'))) {
+      return localDetail ?? []
+    }
     if (!localDetail) return detail
-    if (detail.value.trim().toLowerCase() === 'placeholder') return localDetail
+    if (value === 'placeholder') return localDetail
 
     return {
       ...localDetail,

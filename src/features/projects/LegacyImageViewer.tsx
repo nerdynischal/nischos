@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import { X, ZoomIn } from 'lucide-react'
 import type { ProjectCaseStudyImage } from '../../content/types'
 import { resolveAssetUrl } from '../../lib/assetUrl'
+import caseStudyMedia from '../../generated/case-study-media.json'
 import { responsiveImage } from '../../lib/responsiveImage'
 
 export type ImageViewerSelection = {
@@ -36,7 +37,7 @@ export function ImageZoomButton({
       onClick={openViewer}
     >
       <img
-        {...responsiveImage(image.src, sizes)}
+        {...responsiveImage(image.src, sizes, import.meta.env.BASE_URL, caseStudyMedia)}
         alt={previewAlt}
         loading={loading}
         decoding="async"

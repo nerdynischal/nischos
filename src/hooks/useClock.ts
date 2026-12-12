@@ -1,12 +1,27 @@
 import { useEffect, useState } from 'react'
 
-const weekdayFormatter = new Intl.DateTimeFormat('en-GB', { weekday: 'short' })
-const monthFormatter = new Intl.DateTimeFormat('en-GB', { month: 'short' })
+const formatter = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/London',
+  weekday: 'short', day: '2-digit', month: 'short',
+  hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+})
 
 export type ClockValue = {
   date: string
   lockScreenDate: string
   time: string
+}
+
+export function formatClock(now: Date): ClockValue {
+  const parts = formatter.formatToParts(now)
+  const { weekday, day, month, hour, minute, second } = Object.fromEntries(
+    parts.map(({ type, value }) => [type, value]),
+  )
+  return {
+    date: `${weekday} ${day} ${month}`,
+    lockScreenDate: `${weekday} ${month} ${Number(day)}`,
+    time: `${hour}:${minute}:${second}`,
+  }
 }
 
 export function useClock(): ClockValue {
@@ -20,16 +35,5 @@ export function useClock(): ClockValue {
     return () => window.clearInterval(interval)
   }, [])
 
-  const weekday = weekdayFormatter.format(now)
-  const day = now.getDate().toString().padStart(2, '0')
-  const month = monthFormatter.format(now)
-  const hours = now.getHours().toString().padStart(2, '0')
-  const minutes = now.getMinutes().toString().padStart(2, '0')
-  const seconds = now.getSeconds().toString().padStart(2, '0')
-
-  return {
-    date: `${weekday} ${day} ${month}`,
-    lockScreenDate: `${weekday} ${month} ${now.getDate()}`,
-    time: `${hours}:${minutes}:${seconds}`,
-  }
+  return formatClock(now)
 }

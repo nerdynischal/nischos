@@ -1,21 +1,19 @@
-import { useContext, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useContext, useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import ReactMarkdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
 import type { BlogPostSummary } from '../../content/types'
 import { EmptyState } from '../../components/EmptyState'
 import { NoteSkeleton } from '../../components/ContentSkeleton'
-import { getPostMarkdown } from './getPostMarkdown'
 import { usePostContent } from './usePostContent'
 import { WindowTitleContext } from '../../windows/WindowTitleContext'
-import { remarkNoteHeadings } from './remarkNoteHeadings'
 
 export function BlogWindow({
   posts,
+  isMobile = false,
   selectedPostId,
   onSelectPost,
 }: {
   posts: BlogPostSummary[]
+  isMobile?: boolean
   selectedPostId?: string
   onSelectPost: (postId?: string) => void
 }) {
@@ -45,10 +43,10 @@ export function BlogWindow({
     }
     previousPostId.current = selectedPostId
   }, [selectedPostId])
-  const content = usePostContent(selectedPost)
-  const postMarkdown = selectedPost
-    ? getPostMarkdown({ ...selectedPost, contentMarkdown: content.markdown })
-    : ''
+  const showReader = !isMobile || showMobileDetail
+  // Start the reader chunk and the body request together once the reader is visible.
+  const [NoteBody] = useState(() => lazy(() => import('./NoteBody')))
+  const content = usePostContent(showReader ? selectedPost : undefined)
 
   if (!selectedPost) {
     return <EmptyState title="No notes yet" body="This folder is waiting for its first note." />
@@ -99,29 +97,10 @@ export function BlogWindow({
               </p>
               <h1>{selectedPost.title}</h1>
             </header>
-            {content.status === 'loading' ? (
-              <NoteSkeleton key={selectedPost.id} />
-            ) : content.status === 'error' ? (
-              <div className="note-load-status" role="status">
-                <p>This note could not be loaded.</p>
-                <button type="button" onClick={content.retry}>Try again</button>
-              </div>
-            ) : (
-              <>
-                {content.status === 'fallback' ? (
-                  <div className="note-load-status" role="status">
-                    <p>Showing the saved version of this note.</p>
-                    <button type="button" onClick={content.retry}>Try again</button>
-                  </div>
-                ) : null}
-                <div className="blog-markdown">
-                  <ReactMarkdown
-                    remarkPlugins={[remarkGfm, remarkNoteHeadings]}
-                  >
-                    {postMarkdown}
-                  </ReactMarkdown>
-                </div>
-              </>
+            {showReader && (
+              <Suspense fallback={<NoteSkeleton />}>
+                <NoteBody post={selectedPost} content={content} />
+              </Suspense>
             )}
           </article>
         ) : (

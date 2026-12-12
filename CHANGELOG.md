@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.10.0 · 12 December 2026
+
+### Desktop and navigation
+
+- Share projects, notes, Selected Work and About sections from the address bar.
+  Direct links skip the lock screen. Back, Forward and refresh follow the active view.
+- Switch to a scrollable shortcut grid when there is too little space for the
+  desktop arrangement. Keep the original positions on larger screens.
+- Show London time on both clocks, including the change between GMT and BST.
+- Replace placeholder contact details and Values copy. Keep LinkedIn hidden
+  until a profile is available. Use visible labels for Contact and Selected Work
+  controls and describe their actions separately.
+
+### Reliability and performance
+
+- Keep other windows usable when a reader fails, with a retry in the affected window.
+- Retry failed content reads after five seconds and on reconnect. Report request
+  status and duration in the Supabase diagnostic.
+- Use the smaller PostgREST client and defer the Markdown renderer and note
+  body until the reader is visible. Load case-study image metadata on demand.
+- Prepare the next screenshot on hover or focus and generate media once during
+  the combined checks. Update nine direct dependencies and refresh the lockfile.
+
+### Database
+
+- The contact migration updates only the original test rows. The app also
+  handles those placeholders while the migration is pending.
+
 ## 21 November 2026
 
 ### Audit and maintenance

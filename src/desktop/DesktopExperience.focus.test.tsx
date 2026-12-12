@@ -9,7 +9,6 @@ vi.mock('../hooks/usePortfolioContent', async () => {
   const { projects, posts, settingsSections } = await import('../content')
   return { usePortfolioContent: () => ({
     projects, posts, settingsSections, supabaseStatus: 'connected',
-    activeSection: 'about', setActiveSection: vi.fn(),
   }) }
 })
 vi.mock('../windows/WindowContent', () => ({
@@ -25,6 +24,7 @@ let mobile: boolean
 let mediaListeners: Set<() => void>
 
 beforeEach(() => {
+  history.replaceState(null, '', '/')
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   vi.stubGlobal('scrollTo', vi.fn())
   mobile = false
@@ -190,4 +190,38 @@ it('keeps the skip destination current through opening, switching and closing wi
   activate('[aria-label="Close About"]')
   activate('.desktop-skip-link')
   expect(document.activeElement).toBe(element('#desktop-shortcuts'))
+})
+
+it('follows browser history without duplicate entries or losing an earlier window', () => {
+  activate('.desktop-icons [aria-label="Open Notes"]')
+  const notes = element('[data-window-id="blog"]')
+  expect(location.hash).toBe('#/notes')
+  const state = history.state
+  activate('.dock [aria-label="Open About"]')
+  expect(location.hash).toBe('#/about')
+  const push = vi.spyOn(history, 'pushState')
+  act(() => {
+    history.replaceState(state, '', '/#/notes')
+    window.dispatchEvent(new PopStateEvent('popstate', { state }))
+    window.dispatchEvent(new HashChangeEvent('hashchange'))
+  })
+  expect(element('[data-window-id="blog"]')).toBe(notes)
+  expect(container.querySelector('[data-window-id="settings"]')).toBeNull()
+  expect(document.activeElement).toBe(windowTitle('blog'))
+  expect(push).not.toHaveBeenCalled()
+  activate('[aria-label="Close Notes"]')
+  expect(location.hash).toBe('')
+})
+
+it('updates the address when switching windows and ignores repeated activation', () => {
+  activate('.dock [aria-label="Open Notes"]')
+  activate('.dock [aria-label="Open Selected Work"]')
+  expect(location.hash).toBe('#/selected-work')
+  activate('[data-window-id="selected-work"] .window-body button')
+  expect(location.hash).toBe('#/projects/auto-gmail')
+  activate('.dock [aria-label="Focus Notes"]')
+  expect(location.hash).toBe('#/notes')
+  const push = vi.spyOn(history, 'pushState')
+  activate('.dock [aria-label="Focus Notes"]')
+  expect(push).not.toHaveBeenCalled()
 })

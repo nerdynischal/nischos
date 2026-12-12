@@ -26,8 +26,8 @@ export type DesktopIcon = {
   category: WindowCategory
   tone: string
   thumbnail?: string
-  x: number
-  y: number
+  x?: number
+  y?: number
 }
 
 export type ViewportSize = {

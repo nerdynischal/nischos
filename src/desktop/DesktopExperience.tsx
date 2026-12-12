@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { DEFAULT_SETTINGS_SECTION_ID } from '../content'
+import { useDesktopHistory } from './useDesktopHistory'
 import { legacyProjectSummaries as legacyProjects } from '../content/legacyProjectSummaries'
 import { useDesktopWindows } from '../hooks/useDesktopWindows'
 import { usePortfolioContent } from '../hooks/usePortfolioContent'
@@ -26,12 +26,10 @@ export function DesktopExperience({ isEntering, isPreparing }: DesktopExperience
     posts,
     settingsSections,
     supabaseStatus,
-    activeSection,
-    setActiveSection,
   } = usePortfolioContent()
   const {
-    windows,
-    activeWindow,
+    windows: storedWindows,
+    activeWindow: frontmost,
     focusWindow,
     upsertWindow,
     closeWindow: removeWindow,
@@ -40,6 +38,14 @@ export function DesktopExperience({ isEntering, isPreparing }: DesktopExperience
     endDrag,
     adjustWindow,
   } = useDesktopWindows()
+  const allProjects = useMemo(() => [...projects, ...legacyProjects], [projects])
+  // A shared project link can open before the remote title is available.
+  const windows = useMemo(() => storedWindows.map((item) => {
+    if (item.category !== 'project') return item
+    const project = allProjects.find((entry) => entry.id === item.refId)
+    return project && project.title !== item.title ? { ...item, title: project.title } : item
+  }), [storedWindows, allProjects])
+  const activeWindow = windows.find((item) => item.id === frontmost?.id)
   const { isMobile, prepareOpen, activateWindow, closeWindow, captureInvoker } = useWindowFocus({
     desktopRef, windows, activeWindow, raiseWindow: focusWindow, removeWindow,
   })
@@ -47,7 +53,6 @@ export function DesktopExperience({ isEntering, isPreparing }: DesktopExperience
   useMobileScrollLock(windows.length > 0)
 
   const icons = useMemo(() => createDesktopIcons(projects), [projects])
-  const allProjects = useMemo(() => [...projects, ...legacyProjects], [projects])
 
   useEffect(() => {
     if (!isPreparing) {
@@ -57,13 +62,12 @@ export function DesktopExperience({ isEntering, isPreparing }: DesktopExperience
 
   function openProject(projectId: string) {
     const project = allProjects.find((item) => item.id === projectId)
-    if (!project) return
-    prepareOpen(getProjectWindowId(project.id))
+    prepareOpen(getProjectWindowId(projectId))
     upsertWindow({
-      id: getProjectWindowId(project.id),
+      id: getProjectWindowId(projectId),
       category: 'project',
-      refId: project.id,
-      title: project.title,
+      refId: projectId,
+      title: project?.title ?? 'Project',
     })
   }
 
@@ -77,29 +81,37 @@ export function DesktopExperience({ isEntering, isPreparing }: DesktopExperience
   }
 
   function openBlog(postId?: string) {
-    const linkedPostId = postId && posts.some((post) => post.id === postId) ? postId : undefined
-
     prepareOpen('blog')
     upsertWindow({
       id: 'blog',
       category: 'blog',
-      refId: linkedPostId,
+      refId: postId,
       title: NOTES_APP_LABEL,
     })
   }
 
-  function openSettings(sectionId = settingsSections[0]?.id ?? DEFAULT_SETTINGS_SECTION_ID) {
-    const nextSection = settingsSections.some((section) => section.id === sectionId)
-      ? sectionId
-      : settingsSections[0]?.id ?? DEFAULT_SETTINGS_SECTION_ID
-    setActiveSection(nextSection)
-    prepareOpen('settings')
+  function selectSection(sectionId?: string) {
     upsertWindow({
       id: 'settings',
       category: 'settings',
+      refId: sectionId,
       title: ABOUT_APP_LABEL,
     })
   }
+
+  function openSettings(sectionId?: string) {
+    prepareOpen('settings')
+    selectSection(sectionId)
+  }
+
+  useDesktopHistory(windows, activeWindow, (route) => {
+    switch (route.category) {
+      case 'project': return openProject(route.refId)
+      case 'blog': return openBlog(route.refId)
+      case 'folder': return openLegacyWork()
+      case 'settings': return openSettings(route.refId)
+    }
+  }, closeWindow)
 
   function openIcon(icon: DesktopIcon) {
     switch (icon.category) {
@@ -148,7 +160,7 @@ export function DesktopExperience({ isEntering, isPreparing }: DesktopExperience
       <MenuBar
         activeTitle={activeWindow?.title}
         supabaseStatus={supabaseStatus}
-        onOpenAbout={() => openSettings('about')}
+        onOpenAbout={() => openSettings()}
       />
       <DesktopIcons
         icons={icons}
@@ -177,8 +189,9 @@ export function DesktopExperience({ isEntering, isPreparing }: DesktopExperience
               posts={posts}
               onOpenBlog={openBlog}
               onOpenProject={openProject}
-              activeSection={activeSection}
-              onChangeSection={setActiveSection}
+              isMobile={isMobile}
+              loading={supabaseStatus === 'loading'}
+              onChangeSection={selectSection}
               settingsSections={settingsSections}
             />
           </WindowFrame>

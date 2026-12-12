@@ -230,6 +230,25 @@ describe('Supabase content mapping', () => {
     ])
   })
 
+  it('replaces legacy contact test rows while preserving real profile updates', () => {
+    const section = { id: 'contact', label: 'Contact', body: '', items: [] }
+    const merged = mergeSettingsSections([{
+      ...section,
+      details: [
+        { label: 'Email', value: 'test@example.test' },
+        { label: 'LinkedIn', value: 'linkedin.com', href: 'https://www.linkedin.com/' },
+        { label: 'GitHub', value: 'github.com', href: 'https://github.com/' },
+      ],
+    }])
+    expect(merged.find((item) => item.id === 'contact')?.details).toEqual([
+      { label: 'Email', value: 'nischal.design@gmail.com' },
+      { label: 'GitHub', value: 'github.com/nerdynischal', href: 'https://github.com/nerdynischal' },
+    ])
+    const details = [{ label: 'LinkedIn', value: 'Profile', href: 'https://www.linkedin.com/in/example' }]
+    expect(mergeSettingsSections([{ ...section, details }])
+      .find((item) => item.id === 'contact')?.details).toEqual(details)
+  })
+
   it('uses checked-in contact details while remote values are placeholders', () => {
     const baseSection = {
       id: 'contact',

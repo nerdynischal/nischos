@@ -16,7 +16,7 @@ export function LockScreen({
   onExitComplete,
 }: LockScreenProps) {
   const dateTime = useClock()
-  const shortTime = dateTime.time.slice(0, 5).replace(/^0/, '')
+  const shortTime = dateTime.time.slice(0, 5).replace(/^0(?=[1-9])/, '')
 
   return (
     <main

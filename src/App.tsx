@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import './styles/app.css'
+import { parseDesktopRoute } from './desktop/desktopRoute'
 import { DesktopExperience } from './desktop/DesktopExperience'
 import { LockScreen } from './features/entry/LockScreen'
 import { preloadDesktopImages } from './desktop/preloadDesktopImages'
@@ -15,12 +16,22 @@ const ENTRY_LOAD_MS = 300
 type EntryState = 'locked' | 'loading' | 'unlocking' | 'entered'
 
 function getInitialEntryState(): EntryState {
-  return hasEntrySession() ? 'entered' : 'locked'
+  return hasEntrySession() || parseDesktopRoute(window.location.hash) ? 'entered' : 'locked'
 }
 
 function App() {
-  useEffect(() => { preloadDesktopImages() }, [])
   const [entryState, setEntryState] = useState<EntryState>(getInitialEntryState)
+  useEffect(() => {
+    if (entryState === 'entered' && !hasEntrySession()) markEntrySessionEntered()
+    if (entryState !== 'locked') return
+    preloadDesktopImages()
+    const followLink = () => {
+      if (parseDesktopRoute(window.location.hash)) setEntryState('entered')
+    }
+    window.addEventListener('hashchange', followLink)
+    return () => window.removeEventListener('hashchange', followLink)
+  }, [entryState])
+
   const entryTimerRef = useRef<number | null>(null)
 
   useEffect(() => {
@@ -56,6 +67,7 @@ function App() {
 
   function enterDesktop() {
     if (entryState !== 'locked') return
+    preloadDesktopImages()
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       markEntrySessionEntered()

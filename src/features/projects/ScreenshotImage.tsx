@@ -1,31 +1,14 @@
 import { useEffect, useState } from 'react'
 import { responsiveImage } from '../../lib/responsiveImage'
+import { loadScreenshot, screenshotSizes } from './loadScreenshot'
 
-const screenshotSizes = '(max-width: 760px) calc(100vw - 48px), 1040px'
-
-function loadScreenshot(source: string) {
-  const image = new Image()
-  const attributes = responsiveImage(source, screenshotSizes)
-  image.decoding = 'async'
-  if (attributes.sizes) image.sizes = attributes.sizes
-  if (attributes.srcSet) image.srcset = attributes.srcSet
-  image.src = attributes.src
-  return image
-}
-
-export function ScreenshotImage({ source, alt, nextSource, direction, onError }: {
+export function ScreenshotImage({ source, alt, direction, onError }: {
   source: string
   alt: string
-  nextSource?: string
   direction: 'next' | 'previous'
   onError: (source: string) => void
 }) {
   const [frame, setFrame] = useState({ source, alt, previous: '', direction })
-
-  useEffect(() => {
-    if (!nextSource || nextSource === source) return
-    loadScreenshot(nextSource)
-  }, [nextSource, source])
 
   useEffect(() => {
     if (source === frame.source) return

@@ -3,17 +3,22 @@ import type { SettingsSection } from '../../content/types'
 import { WindowTitleContext } from '../../windows/WindowTitleContext'
 
 /** Owns About's list/detail navigation, focus restoration and window title. */
-export function useSettingsNavigation(section: SettingsSection | undefined, onChangeSection: (id: string) => void) {
+export function useSettingsNavigation(
+  section: SettingsSection | undefined,
+  activeSection: string | undefined,
+  onChangeSection: (id?: string) => void,
+) {
   const [selectedValue, setSelectedValue] = useState<string | null>(null)
   const [valueNavigation, setValueNavigation] = useState(false)
   const valueFocus = useRef<string | null>(null)
-  const [showMobileDetail, setShowMobileDetail] = useState(false)
+  const showMobileDetail = Boolean(activeSection)
+  const previousSection = useRef(activeSection)
   const [hasMobileNavigation, setHasMobileNavigation] = useState(false)
   const setMobileTitle = useContext(WindowTitleContext)
   const containerRef = useRef<HTMLDivElement>(null)
   const backRef = useRef<HTMLButtonElement>(null)
-  const pendingFocus = useRef<'detail' | 'list' | null>(null)
 
+  if (selectedValue && activeSection !== 'values') setSelectedValue(null)
   const value = section?.id === 'values' && selectedValue && section.items.includes(selectedValue)
     ? selectedValue
     : null
@@ -40,16 +45,18 @@ export function useSettingsNavigation(section: SettingsSection | undefined, onCh
   }, [setMobileTitle, showMobileDetail, section?.label, value])
 
   useEffect(() => {
-    if (pendingFocus.current === 'detail') {
-      const detail = containerRef.current?.querySelector('.settings-detail')
-      if (detail) detail.scrollTop = 0
+    const previous = previousSection.current
+    previousSection.current = activeSection
+    const detail = containerRef.current?.querySelector('.settings-detail')
+    if (detail) detail.scrollTop = 0
+    if (!window.matchMedia('(max-width: 760px)').matches) return
+    if (activeSection) {
       backRef.current?.focus({ preventScroll: true })
-    } else if (pendingFocus.current === 'list') {
+    } else if (previous) {
       const buttons = containerRef.current?.querySelectorAll<HTMLButtonElement>('[data-section-id]')
-      Array.from(buttons ?? []).find((button) => button.dataset.sectionId === section?.id)?.focus({ preventScroll: true })
+      Array.from(buttons ?? []).find((button) => button.dataset.sectionId === previous)?.focus({ preventScroll: true })
     }
-    pendingFocus.current = null
-  }, [showMobileDetail, section?.id])
+  }, [activeSection])
 
   function selectSection(id: string) {
     setSelectedValue(null)
@@ -57,8 +64,6 @@ export function useSettingsNavigation(section: SettingsSection | undefined, onCh
     onChangeSection(id)
     if (window.matchMedia('(max-width: 760px)').matches) {
       setHasMobileNavigation(true)
-      pendingFocus.current = 'detail'
-      setShowMobileDetail(true)
     }
   }
 
@@ -73,8 +78,7 @@ export function useSettingsNavigation(section: SettingsSection | undefined, onCh
       returnToValues()
       return
     }
-    pendingFocus.current = 'list'
-    setShowMobileDetail(false)
+    onChangeSection(undefined)
   }
 
   return {

@@ -36,7 +36,7 @@ export function LegacyWorkWindow({
               type="button"
               className="legacy-file"
               onClick={() => onOpenProject(project.id)}
-              aria-label={`Open ${project.title} case study`}
+              aria-description="Open case study"
             >
               <span className="legacy-file-preview" aria-hidden="true">
                 {project.thumbnail ? (

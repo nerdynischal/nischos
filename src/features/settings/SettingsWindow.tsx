@@ -16,15 +16,15 @@ export function SettingsWindow({
   onChangeSection,
   settingsSections,
 }: {
-  activeSection: string
-  onChangeSection: (sectionId: string) => void
+  activeSection?: string
+  onChangeSection: (sectionId?: string) => void
   settingsSections: SettingsSection[]
 }) {
   const section = settingsSections.find((item) => item.id === activeSection) ?? settingsSections[0]
   const {
     containerRef, backRef, value, valueNavigation, showMobileDetail,
     hasMobileNavigation, selectSection, selectValue, goBack, returnToValues,
-  } = useSettingsNavigation(section, onChangeSection)
+  } = useSettingsNavigation(section, activeSection, onChangeSection)
   const details = section?.id === 'about' ? withOsVersion(section.details) : section?.details
 
   if (!section) {

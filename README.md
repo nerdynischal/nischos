@@ -17,6 +17,18 @@ Window readers and note bodies show a compact spinner with status text only when
 loading takes longer than 180 ms. Content appears as soon as it is ready, and
 reduced-motion users see a static indicator.
 
+## Sharing a window
+
+Open a project, note or About section and copy the address bar. For example,
+`#/projects/workout-board`, `#/selected-work`, `#/notes/welcome-to-nischos` and
+`#/about/contact` open directly, even in a new tab. The homepage still shows
+the lock screen on a first visit. Hash links work under the Pages base path
+without server redirects.
+
+Back and Forward navigate between desktop views. Refreshing or sharing restores
+the active window and selected note or section. Other windows, positions, scroll
+offsets and individual image or value selections are local to the current view.
+
 ## Local setup
 
 Use Node.js 22.x (22.13 or newer), 24.x, or 26+ (Node 24 is validated locally). The test tools
@@ -49,7 +61,7 @@ tables, least-privilege RLS policies, and the public `project-screenshots` Stora
 bucket. The same schema is tracked as a versioned migration under
 `supabase/migrations`.
 
-Verify the configured project and public-read policies:
+Check public read availability, row counts and response times for the configured project. This does not verify write restrictions.
 
 ```bash
 npm run supabase:check
@@ -66,7 +78,8 @@ Supabase. If configuration is missing, a request fails, or a table is empty,
 the icon indicates fallback mode and the affected collection stays available
 from checked-in content. Collections load independently: local projects form the
 baseline, matching Supabase records replace them, and remote-only projects are
-appended.
+appended. Failed collection requests retry once after five seconds and on browser
+reconnection. Successful reads, including empty tables, are left alone.
 
 Project records use `sort_order` for desktop placement and nullable
 `dock_order` for dock placement. A null `dock_order` keeps a project on the
@@ -75,7 +88,8 @@ projects can be inserted without renumbering the whole collection.
 
 The checked-in schema contains the current read model. Running it preserves legacy tables and content. Project metadata uses `type`; the current migration backfills it from the obsolete `category` column before removing that column.
 
-The typed browser client lives in `src/lib/supabase.ts`, with its database shape
+The browser loads Supabase’s PostgREST client for public table reads in
+`src/lib/supabase.ts`, with its database shape
 in `src/lib/database.types.ts`. Regenerate that type after future schema changes
 if you adopt the Supabase CLI.
 
@@ -144,7 +158,9 @@ npm run project:add -- --from ./project.json --dry-run
 Notes are stored in the existing `blog_posts` table as full Markdown in the required `content_markdown` column.
 
 The desktop fetches only note metadata (`id`, title, date, folder, and pinning).
-Opening Notes fetches the selected body by ID. Successful bodies are cached for
+When the reader becomes visible, the app loads the Markdown renderer and fetches
+the selected body by ID in parallel. On mobile, opening the list alone skips both
+requests. A direct note link opens the reader immediately. Successful bodies are cached for
 five minutes, with up to 50 entries and shared in-flight requests. Failures are
 not cached; the reader offers retry and uses a matching checked-in body when
 available. Body requests time out after ten seconds. Switching notes cannot
@@ -201,7 +217,8 @@ frame and commits React state on release, using measured window dimensions.
 
 `npm run media:build` generates WebP variants and intrinsic dimensions for local
 PNG, JPEG, and WebP artwork. It runs automatically before development, tests,
-and production builds. Generated files in `public/optimized` and `src/generated`
+and production builds. The combined `npm run check` reuses the media generated
+before tests for its build. Generated files in `public/optimized` and `src/generated`
 are ignored by Git; source images stay in `public` and are used for full-size
 case-study zooming. Known remote raster URLs use local mirrors; unknown remote
 URLs retain their original paths. Known remote SVG icons use checked-in mirrors
@@ -219,7 +236,9 @@ so it does not reduce the total deployment directory size.
 
 The entry screen preloads desktop artwork at low priority using the same responsive
 candidates as the desktop. The avatar has high priority; case-study screenshots
-are not preloaded.
+are not preloaded. Interior case-study image metadata travels with the case-study
+reader. Hovering over or focusing the next screenshot button starts loading the
+next image. Opening a project alone only requests its current screenshot.
 
 `content/remote-media.json` maps known remote screenshot URLs to checked-in originals
 under `public/project-media/remote`. These use the existing WebP generation pipeline,
@@ -315,16 +334,16 @@ an empty list despite successful uploads during the November deployment.
 
 The About OS row reads the release version from `package.json`. GitHub Pages
 builds append the deployment workflow run number (for example,
-`nischOS 1.9.1 · Build 42`). Local builds without `VITE_BUILD_NUMBER` show
+`nischOS 1.10.0 · Build 42`). Local builds without `VITE_BUILD_NUMBER` show
 `Development`. The rendered value overrides any OS text stored in Supabase.
 Workflow numbers can have gaps after failed runs; reruns retain the same number.
 
 For an intentional release, run one of these before committing:
 
 ```sh
-npm version patch --no-git-tag-version # 1.9.1 → 1.9.2
-npm version minor --no-git-tag-version # 1.9.1 → 1.10.0
-npm version major --no-git-tag-version # 1.9.1 → 2.0.0
+npm version patch --no-git-tag-version # 1.10.0 → 1.10.1
+npm version minor --no-git-tag-version # 1.10.0 → 1.11.0
+npm version major --no-git-tag-version # 1.10.0 → 2.0.0
 ```
 
 Choose one command and commit both `package.json` and `package-lock.json`.

@@ -1,4 +1,5 @@
-import { createClient } from '@supabase/supabase-js'
+import { checkPublicRead } from './check-public-read.mjs'
+import { PostgrestClient } from '@supabase/postgrest-js'
 import { loadEnv } from 'vite'
 
 const env = loadEnv('development', process.cwd(), 'VITE_')
@@ -11,23 +12,14 @@ if (!url || !key) {
   )
   process.exitCode = 1
 } else {
-  const supabase = createClient(url, key)
+  const supabase = new PostgrestClient(url.replace(/\/+$/, '') + '/rest/v1', { headers: { apikey: key } })
   const tables = ['projects', 'blog_posts', 'settings_sections']
-  let hasFailure = false
-
-  for (const table of tables) {
-    const { count, error } = await supabase
-      .from(table)
-      .select('id', { count: 'exact', head: true })
-      .abortSignal(AbortSignal.timeout(10_000))
-
-    if (error) {
-      hasFailure = true
-      console.error(`✗ ${table}: ${error.message}`)
-    } else {
-      console.log(`✓ ${table}: public read works (${count ?? 0} rows)`)
+  const results = await Promise.all(tables.map((table) => checkPublicRead(supabase, table)))
+  for (const { ok, message } of results) {
+    if (ok) console.log(message)
+    else {
+      console.error(message)
+      process.exitCode = 1
     }
   }
-
-  if (hasFailure) process.exitCode = 1
 }

@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react'
 import type { Project } from '../../content/types'
 import { IconArtwork } from '../../desktop/IconArtwork'
 import { resolveAssetUrl } from '../../lib/assetUrl'
+import { loadScreenshot } from './loadScreenshot'
 import { ScreenshotImage } from './ScreenshotImage'
 import { MetaRow } from './MetaRow'
 import { ProjectActions } from './ProjectActions'
@@ -49,6 +50,11 @@ export function ProjectWindow({
     setActiveShot(Math.max(0, selectedShotIndex - 1))
   }
 
+  function prepareNextShot() {
+    const next = projectScreenshots[selectedShotIndex + 1]
+    if (next && isImageScreenshot(next) && !failedScreenshots.has(next)) loadScreenshot(next)
+  }
+
   function showNextShot() {
     setSlideDirection('next')
     setActiveShot(Math.max(0, Math.min(selectedShotIndex + 1, screenshotCount - 1)))
@@ -87,9 +93,6 @@ export function ProjectWindow({
             <ScreenshotImage
               source={selectedScreenshot}
               direction={slideDirection}
-              nextSource={isImageScreenshot(projectScreenshots[selectedShotIndex + 1] ?? '')
-                ? projectScreenshots[selectedShotIndex + 1]
-                : undefined}
               alt={`${project.title}: ${selectedScreenshotLabel}`}
               onError={markScreenshotFailed}
             />
@@ -120,7 +123,14 @@ export function ProjectWindow({
                 )
               })}
             </div>
-            <button type="button" onClick={showNextShot} disabled={selectedShotIndex === screenshotCount - 1} aria-label="Show next screenshot">
+            <button
+              type="button"
+              onPointerEnter={prepareNextShot}
+              onFocus={prepareNextShot}
+              onClick={showNextShot}
+              disabled={selectedShotIndex === screenshotCount - 1}
+              aria-label="Show next screenshot"
+            >
               <ChevronRight strokeWidth={1.8} absoluteStrokeWidth aria-hidden="true" />
             </button>
           </div>

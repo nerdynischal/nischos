@@ -1,9 +1,22 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
+const desktop = JSON.parse(readFileSync(new URL('../src/generated/media.json', import.meta.url), 'utf8'))
+const archive = JSON.parse(readFileSync(new URL('../src/generated/case-study-media.json', import.meta.url), 'utf8'))
+const media = { ...desktop, ...archive }
+
 describe('generated media manifest', () => {
+  it('keeps archive interiors out of the desktop bundle and retains cover thumbnails', () => {
+    expect(Object.keys(archive).length).toBeGreaterThan(0)
+    for (const source of Object.keys(archive)) {
+      expect(source).toMatch(/^\/project-media\/legacy\//)
+      expect(desktop[source]).toBeUndefined()
+    }
+    expect(desktop['/project-media/legacy/auto-gmail/cover.jpg']).toBeDefined()
+  })
+
+
   it('references existing originals and variants without upscaling sources', () => {
-    const media = JSON.parse(readFileSync(new URL('../src/generated/media.json', import.meta.url), 'utf8'))
     expect(Object.keys(media).length).toBeGreaterThan(0)
     for (const [source, image] of Object.entries(media)) {
       expect(existsSync(new URL(`../public${source}`, import.meta.url))).toBe(true)
@@ -15,7 +28,6 @@ describe('generated media manifest', () => {
   })
 
   it('ships only generated variants referenced by the current manifest', () => {
-    const media = JSON.parse(readFileSync(new URL('../src/generated/media.json', import.meta.url), 'utf8'))
     const referenced = new Set(Object.values(media).flatMap((image) => image.variants.map((variant) => variant.src.split('/').at(-1))))
     const generated = readdirSync(new URL('../public/optimized', import.meta.url))
       .filter((name) => /^[a-f\d]{16}-\d+\.webp$/.test(name))
