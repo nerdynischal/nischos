@@ -1,9 +1,27 @@
 # Changelog
 
-## Unreleased
+## 1.11.0 · 12 December 2026
+
+### Static publishing
+
+- Serve projects, About, notes and artwork from GitHub Pages without runtime
+  Supabase requests. Keep existing shared links and replace the database
+  indicator with a local content icon in the menu bar.
+- Publish each finished note as one Markdown file. Validate metadata during
+  the build and load the body only when its reader opens.
+- Store projects and About in JSON. The project generator now copies local
+  artwork and writes a manifest without generating SQL.
+
+### Artwork and maintenance
+
+- Restore all three Still screenshots in their published order. Move 12 images
+  into named project folders and remove the old Still preview, unused URL
+  mappings and obsolete link helper.
+- Check for unused project artwork and missing or outdated description keys.
+  Verify all 20 gallery images and labels on desktop and mobile.
 
 - Organise Notes and About by feature, split About styles and give each archived
-  case study its own file. Separate Supabase queries from content mapping.
+  case study its own file.
 - Group dated reports and supporting screenshots under `docs/audits`.
 
 ## 1.10.0 · 12 December 2026
