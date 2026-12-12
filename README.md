@@ -276,8 +276,9 @@ does not establish conformance.
 
 ## Checks
 
-The [21 November project audit](docs/audit-2026-11-21.md) records the latest
-refactoring, verification evidence, and remaining content/accessibility work.
+The [12 December release audit](docs/audit-2026-12-12.md) covers nischOS 1.10.0,
+including test results, dependency checks, bundle sizes and remaining work.
+See the [21 November audit](docs/audit-2026-11-21.md) for earlier findings.
 
 For browser profiling, run `npm run dev -- --config scripts/profile-vite.config.ts`
 and open `/scripts/profile-desktop.html`. This developer-only page records React
