@@ -41,15 +41,12 @@ export type BlogPost = {
   id: string
   title: string
   date: string
-  folder: 'Notes' | 'Build Logs' | 'Drafts'
+  folder: string
   isPinned: boolean
   contentMarkdown: string
 }
 
-// Local fallbacks already have a body; remote list responses contain metadata only.
-export type BlogPostSummary = Omit<BlogPost, 'contentMarkdown'> & {
-  contentMarkdown?: string
-}
+export type BlogPostSummary = Omit<BlogPost, 'contentMarkdown'>
 
 export type SettingsDetail = {
   label: string

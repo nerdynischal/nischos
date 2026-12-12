@@ -82,12 +82,10 @@ it.each([
   expect(headings(host.querySelector('nav')!)).toEqual([])
 })
 
-it.each(['loading', 'error', 'fallback'] as const)('keeps the note title during %s', async (status) => {
-  vi.mocked(usePostContent).mockReturnValue({ id: posts[0].id, attempt: 0, status, markdown: '## Saved section', retry: vi.fn() })
+it.each(['loading', 'error'] as const)('keeps the note title during %s', async (status) => {
+  vi.mocked(usePostContent).mockReturnValue({ status, markdown: '## Saved section', retry: vi.fn() })
   const host = await renderReader(<NotesWindow posts={[posts[0]]} onSelectPost={vi.fn()} />)
-  expect(headings(host)).toEqual(status === 'fallback'
-    ? [['h1', posts[0].title], ['h2', 'Saved section']]
-    : [['h1', posts[0].title]])
+  expect(headings(host)).toEqual([['h1', posts[0].title]])
   expect(host.querySelector('[role="status"]')).not.toBeNull()
 })
 
@@ -185,4 +183,13 @@ it.each([
       [...group.children].map((child) => [child.tagName.toLowerCase(), child.textContent]),
     )).toEqual([[['dt', 'type'], ['dd', appProject.type]], [['dt', 'model'], ['dd', appProject.model]]])
   }
+})
+
+it('renders note images relative to the configured Pages base', async () => {
+  vi.mocked(usePostContent).mockReturnValue({
+    status: 'ready', markdown: '![Example image](/note-media/library.png)', retry: vi.fn(),
+  })
+  const host = await renderReader(<NotesWindow posts={[posts[0]]} onSelectPost={vi.fn()} />)
+  expect(host.querySelector('img[alt="Example image"]')?.getAttribute('src'))
+    .toBe(import.meta.env.BASE_URL + 'note-media/library.png')
 })

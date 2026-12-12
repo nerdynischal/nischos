@@ -1,10 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import alternatives from '../../content/screenshot-alternatives.json'
-import remoteMedia from '../../content/remote-media.json'
 import { loadProjectManifests } from './projectManifest'
 import { getScreenshotAlternative } from './screenshotAlternatives'
-import { mergeProjects } from '../lib/contentMapping'
 import { ProjectWindow } from '../features/projects/ProjectWindow'
 
 const projects = loadProjectManifests()
@@ -19,19 +17,10 @@ describe('screenshot alternatives', () => {
     }
   })
 
-  it('uses the same description for remote originals, mirrors and query variants', () => {
-    for (const [remote, local] of Object.entries(remoteMedia)) {
-      const description = getScreenshotAlternative(project, remote)
-      expect(getScreenshotAlternative(project, local)).toBe(description)
-      expect(getScreenshotAlternative(project, `${remote}?version=2#preview`)).toBe(description)
-    }
-  })
-
-  it('keeps descriptions attached to assets when remote content reorders screenshots', () => {
+  it('keeps descriptions attached to assets when the gallery order changes', () => {
     const remote = { ...project, screenshots: [...project.screenshots].reverse() }
-    const [merged] = mergeProjects([remote], [project])
     const markup = renderToStaticMarkup(
-      <ProjectWindow project={merged} hasLinkedPost={false} onOpenBlog={() => {}} />,
+      <ProjectWindow project={remote} hasLinkedPost={false} onOpenBlog={() => {}} />,
     )
     expect(markup).toContain('alt="Keyform: Keyform in Windows mode, showing Windows and Alt key legends on the interactive keyboard."')
     expect(markup).toContain('Show screenshot 1: Keyform in Windows mode')
@@ -40,12 +29,12 @@ describe('screenshot alternatives', () => {
     expect(markup).toContain('alt=""')
   })
 
-  it('reuses reviewed descriptions for byte-verified live screenshot aliases', () => {
-    const pricewatch = projects.find(({ id }) => id === 'pricewatch')!
-    const remote = 'https://twrilkmctqxdizoojgzd.supabase.co/storage/v1/object/public/project-screenshots/item-tracker/01-watchlist.png'
-    expect(getScreenshotAlternative(pricewatch, remote))
-      .toBe(getScreenshotAlternative(pricewatch, '/project-media/pricewatch/01-watchlist.png'))
-    expect(getScreenshotAlternative(pricewatch, remote)).not.toContain('Interface preview.')
+  it('resolves local Still descriptions with query strings', () => {
+    const still = projects.find(item => item.id === 'still')!
+    expect(still.screenshots).toHaveLength(3)
+    for (const image of still.screenshots) {
+      expect(getScreenshotAlternative(still, image + '?v=2')).toBe(getScreenshotAlternative(still, image))
+    }
   })
 
   it('uses project purpose for unreviewed remote assets without guessing from filenames or positions', () => {

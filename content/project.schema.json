@@ -83,15 +83,7 @@
   "$defs": {
     "mediaReference": {
       "type": "string",
-      "anyOf": [
-        {
-          "pattern": "^/project-media/[a-zA-Z0-9._/-]+$"
-        },
-        {
-          "format": "uri",
-          "pattern": "^https://"
-        }
-      ]
+      "pattern": "^/project-media/[a-zA-Z0-9._/-]+$"
     }
   }
 }

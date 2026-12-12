@@ -2,18 +2,18 @@
   "$schema": "../project.schema.json",
   "id": "my-toolkit",
   "title": "Nisch's Toolkit",
-  "subtitle": "A living catalogue of the tools in my design and development workflow.",
+  "subtitle": "The tools in my workflow.",
   "iconTone": "blue",
-  "thumbnail": "https://twrilkmctqxdizoojgzd.supabase.co/storage/v1/object/public/project-screenshots/toolkit/brand-logo.svg",
-  "type": "reference tool",
+  "thumbnail": "/project-media/remote/8b3a5a5dcffc56bc.svg",
+  "type": "Reference",
   "model": "GPT-5.5",
   "sortOrder": 40,
   "dockOrder": 40,
-  "story": "I wanted one place to document the tools that shape my design and development workflow. The result is an interactive catalogue that separates everyday tools from things I am exploring, watching, or have moved on from.",
+  "story": "An interactive catalogue of all the apps that helps me get my work done.",
   "screenshots": [
-    "https://twrilkmctqxdizoojgzd.supabase.co/storage/v1/object/public/project-screenshots/toolkit/toolkit-overview.jpg",
-    "https://twrilkmctqxdizoojgzd.supabase.co/storage/v1/object/public/project-screenshots/toolkit/codex-detail.jpg",
-    "https://twrilkmctqxdizoojgzd.supabase.co/storage/v1/object/public/project-screenshots/toolkit/tool-categories.jpg"
+    "/project-media/remote/8fe08ddc3ea7d313.jpg",
+    "/project-media/remote/2398f95283c7ee9e.jpg",
+    "/project-media/remote/b83484867653ca1e.jpg"
   ],
   "demoUrl": "https://nerdynischal.github.io/my-toolkit/",
   "sourceUrl": "https://github.com/nerdynischal/my-toolkit"

@@ -32,6 +32,7 @@ it('opens a mobile note and returns to its list row with focus restored', () => 
     const back = host.querySelector<HTMLButtonElement>('.notes-mobile-back')!
     const backFocus = vi.spyOn(back, 'focus')
     const rowFocus = vi.spyOn(row, 'focus')
+    vi.mocked(loadPostContent).mockResolvedValue('Body')
     act(() => row.click())
     expect(finder.getAttribute('data-mobile-detail')).toBe('true')
     expect(setTitle).toHaveBeenLastCalledWith(posts[0].title)
@@ -54,9 +55,9 @@ it('opens a mobile note and returns to its list row with focus restored', () => 
 it('defers the mobile note body until the reader becomes visible', async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   vi.stubGlobal('matchMedia', () => ({ matches: true }))
-  vi.mocked(loadPostContent).mockResolvedValue('## Remote note')
+  vi.mocked(loadPostContent).mockReset().mockResolvedValue('## Local note')
   const root = createRoot(document.createElement('div'))
-  const summaries = [{ ...posts[0], contentMarkdown: undefined }]
+  const summaries = [posts[0]]
   try {
     await act(async () => root.render(<NotesWindow posts={summaries} isMobile onSelectPost={vi.fn()} />))
     expect(loadPostContent).not.toHaveBeenCalled()

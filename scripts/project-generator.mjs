@@ -66,41 +66,6 @@ export function nextOrder(manifests, property) {
   return Math.ceil((Math.max(...values) + 1) / 10) * 10
 }
 
-export function migrationTimestamp(date = new Date()) {
-  return date
-    .toISOString()
-    .replace(/[-:T]/g, '')
-    .slice(0, 14)
-}
-
-export function createProjectMigration(manifest) {
-  const columns = [
-    ['id', sqlText(manifest.id)],
-    ['title', sqlText(manifest.title)],
-    ['subtitle', sqlText(manifest.subtitle)],
-    ['icon_tone', sqlText(manifest.iconTone)],
-    ['thumbnail', sqlNullableText(manifest.thumbnail)],
-    ['type', sqlText(manifest.type)],
-    ['model', sqlText(manifest.model)],
-    ['sort_order', String(manifest.sortOrder)],
-    ['dock_order', manifest.dockOrder == null ? 'null' : String(manifest.dockOrder)],
-    ['story', sqlText(manifest.story)],
-    ['screenshots', sqlTextArray(manifest.screenshots)],
-    ['demo_url', sqlNullableText(manifest.demoUrl)],
-    ['source_url', sqlNullableText(manifest.sourceUrl)],
-    ['post_id', sqlNullableText(manifest.postId)],
-  ]
-
-  const columnNames = columns.map(([name]) => `  ${name}`).join(',\n')
-  const values = columns.map(([, value]) => `  ${value}`).join(',\n')
-  const updates = columns
-    .slice(1)
-    .map(([name]) => `  ${name} = excluded.${name}`)
-    .join(',\n')
-
-  return `insert into public.projects (\n${columnNames}\n) values (\n${values}\n)\non conflict (id) do update set\n${updates};\n`
-}
-
 function packageRepository(repository) {
   if (typeof repository === 'string') return repository
   return repository?.url
@@ -206,17 +171,4 @@ async function readTextIfPresent(filePath) {
 
 function removeUndefinedValues(value) {
   return Object.fromEntries(Object.entries(value).filter(([, entry]) => entry !== undefined))
-}
-
-function sqlText(value) {
-  return `'${value.replaceAll("'", "''")}'`
-}
-
-function sqlNullableText(value) {
-  return value ? sqlText(value) : 'null'
-}
-
-function sqlTextArray(values) {
-  if (values.length === 0) return 'array[]::text[]'
-  return `array[${values.map(sqlText).join(', ')}]::text[]`
 }

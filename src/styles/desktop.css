@@ -95,27 +95,19 @@
   color: var(--text-muted);
 }
 
-.supabase-status {
+.content-status {
   display: grid;
   flex: 0 0 auto;
   place-items: center;
   width: 18px;
   height: 18px;
-  color: var(--status-loading);
+  color: var(--status-connected);
   transition: color var(--duration-control) var(--ease-out);
 }
 
-.supabase-status-icon {
+.content-status-icon {
   width: 15px;
   height: 15px;
-}
-
-.supabase-status[data-status='connected'] {
-  color: var(--status-connected);
-}
-
-.supabase-status[data-status='fallback'] {
-  color: var(--status-fallback);
 }
 
 .theme-toggle {

@@ -35,7 +35,6 @@ type WindowContentProps = {
   onOpenBlog: (postId?: string) => void
   onOpenProject: (projectId: string) => void
   isMobile?: boolean
-  loading?: boolean
   onChangeSection: (sectionId?: string) => void
   settingsSections: SettingsSection[]
 }
@@ -65,15 +64,12 @@ function WindowReader({
   onOpenBlog,
   onOpenProject,
   isMobile,
-  loading,
   onChangeSection,
   settingsSections,
 }: WindowContentProps & { readers: ReturnType<typeof createReaders> }) {
   const { category, refId } = desktopWindow
   function unavailable() {
-    return loading
-      ? <WindowSkeleton desktopWindow={desktopWindow} projects={projects} posts={posts} settingsSections={settingsSections} />
-      : <EmptyState title="Content unavailable" body="Check the link or try again later." />
+    return <EmptyState title="Content unavailable" body="Check the link or try again later." />
   }
 
   if (category === 'folder') {

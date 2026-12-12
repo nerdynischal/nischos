@@ -45,3 +45,13 @@ describe('generated media manifest', () => {
     }
   })
 })
+
+it('keeps all About tool icons in the static site', () => {
+  const about = JSON.parse(readFileSync(new URL('../content/about.json', import.meta.url), 'utf8'))
+  for (const group of about.flatMap(section => section.toolGroups ?? [])) {
+    for (const { icon } of group.tools) {
+      expect(icon).toMatch(/^\/tool-icons\//)
+      expect(existsSync(new URL(`../public${icon}`, import.meta.url)), icon).toBe(true)
+    }
+  }
+})

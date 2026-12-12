@@ -1,8 +1,8 @@
 # nischOS
 
-A desktop-inspired personal portfolio built with React, TypeScript, Vite, Supabase, and CSS.
+A desktop-inspired personal portfolio built with React, TypeScript, Vite and CSS.
 
-Projects, notes, and profile information open as movable desktop windows. The interface includes desktop shortcuts, a dock, responsive window positioning, Markdown note rendering, and local fallback content.
+Projects, notes, and profile information open as movable desktop windows. The interface includes desktop shortcuts, a dock, responsive window positioning, Markdown note rendering, and local content.
 
 ## Entry experience
 
@@ -42,160 +42,50 @@ npm run dev
 
 The site runs at `http://localhost:5173/` by default.
 
-## Content and Supabase
+## Publishing
 
-Copy `.env.example` to `.env.local` and add your Supabase project values:
-
-```bash
-VITE_SUPABASE_URL=
-VITE_SUPABASE_PUBLISHABLE_KEY=
-```
-
-Older projects can keep using `VITE_SUPABASE_ANON_KEY`; the app prefers the
-current publishable key when both are present. Never put a secret key or
-service-role key in a `VITE_` variable because Vite exposes those values to the
-browser.
-
-Run `supabase-schema.sql` in the Supabase SQL editor to create the public-read
-tables, least-privilege RLS policies, and the public `project-screenshots` Storage
-bucket. The same schema is tracked as a versioned migration under
-`supabase/migrations`.
-
-Check public read availability, row counts and response times for the configured project. This does not verify write restrictions.
-
-```bash
-npm run supabase:check
-```
-
-The app currently loads these tables:
-
-- `projects`
-- `blog_posts`
-- `settings_sections`
-
-An icon in the menu bar reports whether every content collection loaded from
-Supabase. If configuration is missing, a request fails, or a table is empty,
-the icon indicates fallback mode and the affected collection stays available
-from checked-in content. Collections load independently: local projects form the
-baseline, matching Supabase records replace them, and remote-only projects are
-appended. Failed collection requests retry once after five seconds and on browser
-reconnection. Successful reads, including empty tables, are left alone.
-
-Project records use `sort_order` for desktop placement and nullable
-`dock_order` for dock placement. A null `dock_order` keeps a project on the
-desktop without pinning it to the dock. Ordering values use gaps of ten so new
-projects can be inserted without renumbering the whole collection.
-
-The checked-in schema contains the current read model. Running it preserves legacy tables and content. Project metadata uses `type`; the current migration backfills it from the obsolete `category` column before removing that column.
-
-The browser loads Supabase’s PostgREST client for public table reads in
-`src/lib/supabase.ts`. The functions in `src/lib/contentMapping.ts` convert rows
-to site content and merge local fallbacks. The database types live in
-`src/lib/database.types.ts`. Regenerate them after future schema changes
-if you adopt the Supabase CLI.
-
-### Project media
-
-Project artwork can be stored locally under `public/project-media/<project-id>`
-or remotely in the public `project-screenshots` Supabase Storage bucket. Store
-the resulting local path or public HTTPS URL in `thumbnail` or `screenshots`;
-the app accepts both forms. Known remote raster images use checked-in mirrors
-and responsive variants, as described under [Responsive media](#responsive-media).
-Author a purpose-specific description for every screenshot using the
-[screenshot alternatives workflow](docs/adding-projects.md#screenshot-alternatives).
-
-For a fresh local Supabase project, `supabase/seed.sql` supplies the current
-portfolio content, including Keyform.
-
-### Project manifests
-
-Checked-in fallback projects live as individual JSON files in
-`content/projects`. Vite discovers them automatically, so adding a fallback
-project does not require editing an import list or `src/content.ts`.
-
-Each manifest must follow `content/project.schema.json`, and its filename must
-match its `id` (for example, `workout-board.json`). `sortOrder` controls desktop
-ordering. Set `dockOrder` to a number to pin the project to the dock, or omit it
-to keep the project on the desktop only. The dock supports up to five projects.
-
-Local artwork must use a `/project-media/...` path that exists under `public`;
-remote media and project links must use HTTPS. Validate manifests with:
-
-```bash
-npm run projects:check
-```
-
-Manifests provide the offline/deployment fallback; the generated migration puts
-the same metadata into the live Supabase database.
-
-Point the command at a local project directory to create a new manifest and its
-matching idempotent Supabase migration:
-
-```bash
-npm run project:add -- "/path/to/project"
-```
-
-See [Adding a project](docs/adding-projects.md) for the complete checklist and
-the metadata and artwork conventions used by the command.
-
-The command inspects `package.json`, the README, `index.html`, the Git remote,
-and common artwork locations. Detected values become editable prompt defaults.
-Selected local icons and screenshots are copied into the matching
-`public/project-media` folder. It also suggests the next desktop position,
-offers a dock position when capacity is available, validates everything, and
-refuses to overwrite existing files.
-
-Run `npm run project:add` without a directory for the original guided flow.
-Apply the generated SQL file in the Supabase SQL editor after reviewing it. To
-automate or preview the same workflow:
-
-```bash
-npm run project:add -- --from ./project.json
-npm run project:add -- --from ./project.json --dry-run
-```
+No database setup is required. The menu bar drive icon indicates that this build
+uses local content. Opening a reader can still require a connection to Pages.
 
 ### Notes
 
-Notes are stored in the existing `blog_posts` table as full Markdown in the required `content_markdown` column.
+Add one finished Markdown file under `content/notes/`. The filename becomes the
+permanent link. For example, `building-still.md` opens at `#/notes/building-still`.
+Keep drafts outside this folder. Every file here is published.
 
-The desktop fetches only note metadata (`id`, title, date, folder, and pinning).
-When the reader becomes visible, the app loads the Markdown renderer and fetches
-the selected body by ID in parallel. On mobile, opening the list alone skips both
-requests. A direct note link opens the reader immediately. Successful bodies are cached for
-five minutes, with up to 50 entries and shared in-flight requests. Failures are
-not cached; the reader offers retry and uses a matching checked-in body when
-available. Body requests time out after ten seconds. Switching notes cannot
-replace the current body with a late response from a previous selection.
-
-To add a note:
-
-```sql
-insert into public.blog_posts (
-  id,
-  title,
-  date,
-  folder,
-  is_pinned,
-  content_markdown
-) values (
-  'building-nischos',
-  'Building nischOS',
-  '2026-07-01',
-  'Build Logs',
-  false,
-  $$Paste the full Markdown body here.$$
-);
+```markdown
+---
+title: Building Still
+date: "2026-12-12"
+folder: Build Logs
+pinned: false
+---
+Start the article here.
 ```
 
-For an existing Supabase table created before Markdown and pinning support existed, run the versioned migrations in `supabase/migrations` rather than altering the table manually.
+Only title and date are required. Folder defaults to Notes and pinning defaults to
+false. Use lowercase letters, digits and hyphens in filenames. Pinned notes come
+first, then newest dates. The build creates the index and splits each body into a
+separate file loaded when its reader opens. Keep images under `public/note-media/`
+and use paths such as `![Library grid](/note-media/library.png)`.
+
+Run `npm run check`, commit the note and any images, then merge into `master`
+to deploy through GitHub Pages. Test the shared URL after deployment.
+
+### Projects and About
+
+Edit `content/about.json` for the profile, values, hobbies, tools and contact
+details. Keep section IDs stable. Edit `content/projects/<id>.json` or follow
+[Adding a project](docs/adding-projects.md). Use local artwork under
+`public/project-media/`. The desktop uses `sortOrder` and the dock shows up to
+five items with a `dockOrder`. Optional `postId` values reference note filenames
+without the extension.
 
 ## Project structure
 
-- `src/hooks` contains portfolio data loading, the live clock, and desktop-window state.
-- `content/projects` contains validated fallback project manifests;
-  `content/screenshot-alternatives.json` stores descriptions keyed by image source,
-  and `content/remote-media.json` maps remote images to local mirrors.
-- `src/content/types.ts` defines the shared portfolio content model; `src/content.ts` assembles project manifests with the checked-in notes and profile fallback.
+- `src/hooks` contains the live clock and desktop-window state.
+- `src/content.ts` assembles the published index. `scripts/notes.ts` validates Markdown frontmatter at build time.
+- `content/screenshot-alternatives.json` stores descriptions keyed by image path.
 - `src/features/entry` contains the lock screen, session persistence, and its isolated water-ripple renderer.
 - `src/features/notes`, `src/features/projects` and `src/features/about` contain the corresponding windows and their tests. The internal window IDs `blog` and `settings` are unchanged.
 - `src/desktop` contains desktop icons, dock behavior, and artwork.
@@ -235,7 +125,7 @@ Responsive candidates respect the configured GitHub Pages base path. This reduce
 image transfer and decoding during browsing; originals still ship for zooming,
 so it does not reduce the total deployment directory size.
 
-### Early loading and remote screenshots
+### Early loading and screenshots
 
 The entry screen preloads desktop artwork at low priority using the same responsive
 candidates as the desktop. The avatar has high priority; case-study screenshots
@@ -243,25 +133,9 @@ are not preloaded. Interior case-study image metadata travels with the case-stud
 reader. Hovering over or focusing the next screenshot button starts loading the
 next image. Opening a project alone only requests its current screenshot.
 
-`content/remote-media.json` maps known remote screenshot URLs to checked-in originals
-under `public/project-media/remote`. These use the existing WebP generation pipeline,
-including when Supabase returns the same URLs. Unknown URLs retain their original
-behaviour. No Supabase image-transformation plan is required.
-
-Run `npm run media:sync` after adding remote raster images to the project manifests
-or replacing an image at an existing URL. This explicit network step refreshes the
-originals and mapping; normal builds remain offline. Images added only in Supabase
-must also be added to the project manifests to receive these local variants.
-Sync compares downloaded bytes with checked-in project artwork and reuses an
-identical original when available, avoiding duplicate files under `remote`.
-
-`content/media-aliases.json` records additional live URLs whose downloaded bytes
-were verified to match existing local artwork. These explicit aliases share local
-variants and authored descriptions; filenames or carousel positions never imply
-asset identity. Recheck the bytes when an aliased remote object is replaced.
-
-All Supabase content queries abort after ten seconds so a stalled request can
-settle into fallback mode. Individual collections remain independent.
+The older mirrors in `public/project-media/remote/` are local originals.
+The app reads their paths directly. The old URL maps, database migrations and
+`npm run supabase:check` diagnostic remain available for rollback checks only.
 
 ## Accessibility
 
@@ -298,7 +172,7 @@ npm run check
 
 This validates project manifests and design tokens, lints the repository, runs
 the automated tests, type-checks the application, and creates a production
-build. It does not apply generated Supabase migrations.
+build.
 
 Or run each check individually:
 
@@ -323,8 +197,7 @@ The repository includes `.github/workflows/deploy-pages.yml`. A push to `master`
 Before the first deployment:
 
 1. In the GitHub repository, open **Settings → Pages** and set **Source** to **GitHub Actions**.
-2. If the live site should use Supabase content, add `VITE_SUPABASE_URL` and either `VITE_SUPABASE_PUBLISHABLE_KEY` or the legacy `VITE_SUPABASE_ANON_KEY` as repository variables under **Settings → Secrets and variables → Actions → Variables**. The workflow also accepts an existing `ANON_KEY` variable. If they are omitted, the deployed site uses the checked-in fallback content.
-3. Push to `master` and follow the **Deploy to GitHub Pages** workflow in the Actions tab.
+2. Push to `master` and follow the **Deploy to GitHub Pages** workflow in the Actions tab.
 
 The workflow derives the Vite base path from the repository name, so both `<username>.github.io` sites and project sites hosted at `<username>.github.io/<repository>/` resolve assets correctly.
 
@@ -339,7 +212,7 @@ an empty list despite successful uploads during the November deployment.
 The About OS row reads the release version from `package.json`. GitHub Pages
 builds append the deployment workflow run number (for example,
 `nischOS 1.10.0 · Build 42`). Local builds without `VITE_BUILD_NUMBER` show
-`Development`. The rendered value overrides any OS text stored in Supabase.
+`Development`. The rendered value overrides the OS text in `content/about.json`.
 Workflow numbers can have gaps after failed runs; reruns retain the same number.
 
 For an intentional release, run one of these before committing:

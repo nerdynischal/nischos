@@ -1,3 +1,4 @@
+import { resolveAssetUrl } from '../../lib/assetUrl'
 import { memo } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -16,9 +17,7 @@ export default function NoteBody({ post, content }: {
     <>
       {content.status !== 'ready' && (
         <div className="note-load-status" role="status">
-          <p>{content.status === 'fallback'
-            ? 'Showing the saved version of this note.'
-            : 'This note could not be loaded.'}</p>
+          <p>This note could not be loaded.</p>
           <button type="button" onClick={content.retry}>Try again</button>
         </div>
       )}
@@ -32,7 +31,12 @@ export default function NoteBody({ post, content }: {
 const NoteMarkdown = memo(function NoteMarkdown({ markdown }: { markdown: string }) {
   return (
     <div className="blog-markdown">
-      <ReactMarkdown remarkPlugins={[remarkGfm, remarkNoteHeadings]}>
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm, remarkNoteHeadings]}
+        components={{ img: ({ src, alt, title }) => (
+          <img src={src && resolveAssetUrl(src)} alt={alt ?? ''} title={title} />
+        ) }}
+      >
         {markdown}
       </ReactMarkdown>
     </div>

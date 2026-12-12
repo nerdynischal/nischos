@@ -1,43 +1,20 @@
-import {
-  DatabaseCheck,
-  DatabaseX,
-  LoaderCircle,
-  Moon,
-  Sun,
-  type LucideIcon,
-} from 'lucide-react'
+import { HardDrive, Moon, Sun } from 'lucide-react'
 import { useClock } from '../hooks/useClock'
 import { resolveAssetUrl } from '../lib/assetUrl'
-import type { SupabaseLoadStatus } from '../hooks/usePortfolioContent'
 import { useTheme } from '../theme/theme-context'
 import { getNextTheme } from '../theme/theme'
 
-const SUPABASE_STATUS_COPY: Record<SupabaseLoadStatus, string> = {
-  loading: 'Loading Supabase data',
-  connected: 'Supabase data loaded',
-  fallback: 'Supabase data unavailable; using local fallbacks',
-}
-
-const SUPABASE_STATUS_ICONS = {
-  loading: LoaderCircle,
-  connected: DatabaseCheck,
-  fallback: DatabaseX,
-} satisfies Record<SupabaseLoadStatus, LucideIcon>
-
 export function MenuBar({
   activeTitle,
-  supabaseStatus,
   onOpenAbout,
 }: {
   activeTitle?: string
-  supabaseStatus: SupabaseLoadStatus
   onOpenAbout: () => void
 }) {
   const dateTime = useClock()
   const { resolvedTheme, toggleTheme } = useTheme()
   const nextTheme = getNextTheme(resolvedTheme)
   const toggleLabel = `Switch to ${nextTheme} appearance`
-  const SupabaseStatusIcon = SUPABASE_STATUS_ICONS[supabaseStatus]
 
   return (
     <header className="menu-bar">
@@ -55,15 +32,13 @@ export function MenuBar({
       </div>
       <div className="menu-status">
         <div
-          className="supabase-status"
-          data-status={supabaseStatus}
-          role="status"
-          aria-atomic="true"
-          aria-label={SUPABASE_STATUS_COPY[supabaseStatus]}
-          title={SUPABASE_STATUS_COPY[supabaseStatus]}
+          className="content-status"
+          role="img"
+          aria-label="Content loaded locally"
+          title="Content loaded locally"
         >
-          <SupabaseStatusIcon
-            className="supabase-status-icon"
+          <HardDrive
+            className="content-status-icon"
             strokeWidth={1.7}
             absoluteStrokeWidth
             aria-hidden="true"

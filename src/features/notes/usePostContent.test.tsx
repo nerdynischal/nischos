@@ -30,13 +30,13 @@ afterEach(() => {
 })
 
 describe('selected note loading', () => {
-  it('makes no body request without a selection or for a local fallback', async () => {
+  it('loads the selected local file only when a note is selected', async () => {
     await act(async () => root.render(<Harness />))
     expect(loadPostContent).not.toHaveBeenCalled()
+    vi.mocked(loadPostContent).mockResolvedValue('Selected body')
     await act(async () => root.render(<Harness post={posts[0]} />))
-    expect(content.status).toBe('ready')
-    expect(content.markdown).toBe(posts[0].contentMarkdown)
-    expect(loadPostContent).not.toHaveBeenCalled()
+    expect(content.markdown).toBe('Selected body')
+    expect(loadPostContent).toHaveBeenCalledExactlyOnceWith(posts[0].id)
   })
 
   it('never displays a slow previous response beneath the new selection', async () => {
@@ -52,14 +52,14 @@ describe('selected note loading', () => {
     expect(content.markdown).toBe('Second body')
   })
 
-  it('uses a matching local body on failure', async () => {
+  it('reports a failed local import', async () => {
     vi.mocked(loadPostContent).mockRejectedValue(new Error('Offline'))
     await act(async () => root.render(<Harness post={note(posts[0].id)} />))
-    expect(content.status).toBe('fallback')
-    expect(content.markdown).toBe(posts[0].contentMarkdown)
+    expect(content.status).toBe('error')
+    expect(content.markdown).toBe('')
   })
 
-  it('supports retry for remote-only notes and accepts an intentionally empty body', async () => {
+  it('supports retry for failed imports and accepts an intentionally empty body', async () => {
     vi.mocked(loadPostContent).mockRejectedValueOnce(new Error('Offline')).mockResolvedValueOnce('')
     await act(async () => root.render(<Harness post={note('remote-only')} />))
     expect(content.status).toBe('error')

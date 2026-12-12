@@ -7,17 +7,14 @@ import { fileURLToPath } from 'node:url'
 import Ajv2020 from 'ajv/dist/2020.js'
 import addFormats from 'ajv-formats'
 import {
-  createProjectMigration,
   iconTones,
   inspectProjectDirectory,
-  migrationTimestamp,
   nextOrder,
   slugify,
 } from './project-generator.mjs'
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const manifestsRoot = path.join(projectRoot, 'content', 'projects')
-const migrationsRoot = path.join(projectRoot, 'supabase', 'migrations')
 const publicRoot = path.join(projectRoot, 'public')
 const schemaPath = path.join(projectRoot, 'content', 'project.schema.json')
 
@@ -46,16 +43,11 @@ try {
   }
 
   const manifestPath = path.join(manifestsRoot, `${manifest.id}.json`)
-  const migrationFilename = `${migrationTimestamp()}_add_${manifest.id.replaceAll('-', '_')}_project.sql`
-  const migrationPath = path.join(migrationsRoot, migrationFilename)
   const manifestContents = `${JSON.stringify(manifest, null, 2)}\n`
-  const migrationContents = createProjectMigration(manifest)
 
   if (options.dryRun) {
     console.log(`Would create ${path.relative(projectRoot, manifestPath)}:\n`)
     console.log(manifestContents)
-    console.log(`Would create ${path.relative(projectRoot, migrationPath)}:\n`)
-    console.log(migrationContents)
     for (const media of mediaCopies) {
       console.log(
         `Would copy ${media.source} to ${path.relative(projectRoot, media.destination)}`,
@@ -63,17 +55,9 @@ try {
     }
   } else {
     await ensureMissing(manifestPath, 'manifest')
-    await ensureMissing(migrationPath, 'migration')
     for (const media of mediaCopies) await ensureMissing(media.destination, 'media file')
 
     await writeFile(manifestPath, manifestContents, { flag: 'wx' })
-
-    try {
-      await writeFile(migrationPath, migrationContents, { flag: 'wx' })
-    } catch (error) {
-      console.error(`Manifest created at ${path.relative(projectRoot, manifestPath)}.`)
-      throw error
-    }
 
     for (const media of mediaCopies) {
       await mkdir(path.dirname(media.destination), { recursive: true })
@@ -82,8 +66,7 @@ try {
     }
 
     console.log(`Created ${path.relative(projectRoot, manifestPath)}`)
-    console.log(`Created ${path.relative(projectRoot, migrationPath)}`)
-    console.log('\nNext: add any local media, run npm run check, then apply the migration in Supabase.')
+    console.log('\nAdd screenshot descriptions and run npm run check.')
   }
 } catch (error) {
   console.error(error instanceof Error ? error.message : error)
@@ -118,7 +101,7 @@ async function promptForManifest(existingManifests, detected = {}) {
     )
     const thumbnailInput = await optionalAnswer(
       prompt,
-      questionWithDefault('Thumbnail URL or image file', detected.thumbnailPath, true),
+      questionWithDefault('Thumbnail image file', detected.thumbnailPath, true),
       detected.thumbnailPath,
     )
     const story = await requiredAnswer(
@@ -130,7 +113,7 @@ async function promptForManifest(existingManifests, detected = {}) {
       await optionalAnswer(
         prompt,
         questionWithDefault(
-          'Screenshot URLs or image files, comma-separated',
+          'Screenshot image files, comma-separated',
           detected.screenshotPaths?.join(', '),
           true,
         ),
@@ -342,7 +325,7 @@ function parseOptions(args) {
 }
 
 function printHelp() {
-  console.log(`Create a project manifest and matching Supabase migration.
+  console.log(`Create a local project manifest and copy its artwork.
 
 Usage:
   npm run project:add

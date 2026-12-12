@@ -4,16 +4,16 @@
   "title": "Maneki Neko Catalog",
   "subtitle": "A personal checklist for tracking lucky cat figures.",
   "iconTone": "amber",
-  "thumbnail": "https://twrilkmctqxdizoojgzd.supabase.co/storage/v1/object/public/project-screenshots/maneki-neko/app-logo-medallion.svg",
-  "type": "hobby app",
+  "thumbnail": "/project-media/remote/3fc6bf671d10d522.svg",
+  "type": "Lifestyle",
   "model": "GPT-5.5",
   "sortOrder": 50,
   "dockOrder": 50,
-  "story": "A lightweight catalog for Donkey Products Maneki Neko figures, with a visual product grid, local ownership tracking, and owned cats sorted to the front so the collection stays easy to scan.",
+  "story": "A lightweight catalogue site to track my Maneki Neko figures from Donkey Products. It allows me to quickly scan through the collection, read about the items' meaning and bookmark the ones I want next.  ",
   "screenshots": [
-    "https://twrilkmctqxdizoojgzd.supabase.co/storage/v1/object/public/project-screenshots/maneki-neko/product-01-catalog.jpg",
-    "https://twrilkmctqxdizoojgzd.supabase.co/storage/v1/object/public/project-screenshots/maneki-neko/product-02-collection-status.jpg",
-    "https://twrilkmctqxdizoojgzd.supabase.co/storage/v1/object/public/project-screenshots/maneki-neko/product-03-product-details.jpg"
+    "/project-media/remote/b24bfb2981efb50d.jpg",
+    "/project-media/remote/9991f2abf4920f83.jpg",
+    "/project-media/remote/c835d0f0b8deb7af.jpg"
   ],
   "demoUrl": "https://nerdynischal.github.io/my-maneki-neko-collection/",
   "sourceUrl": "https://github.com/nerdynischal/my-maneki-neko-collection"

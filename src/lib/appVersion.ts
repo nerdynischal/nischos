@@ -6,7 +6,7 @@ export function withOsVersion(details: SettingsDetail[] = []): SettingsDetail[] 
   const osDetail = { label: 'OS', value }
   const isOs = (detail: SettingsDetail) => detail.label.trim().toLowerCase() === 'os'
 
-  // Build metadata takes precedence over manually maintained remote content.
+  // Build metadata takes precedence over manually maintained profile content.
   return details.some(isOs)
     ? details.map((detail) => isOs(detail) ? osDetail : detail)
     : [...details, osDetail]

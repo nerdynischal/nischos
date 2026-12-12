@@ -5,12 +5,6 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { DesktopExperience } from './DesktopExperience'
 import { ThemeContext } from '../theme/theme-context'
 
-vi.mock('../hooks/usePortfolioContent', async () => {
-  const { projects, posts, settingsSections } = await import('../content')
-  return { usePortfolioContent: () => ({
-    projects, posts, settingsSections, supabaseStatus: 'connected',
-  }) }
-})
 vi.mock('../windows/WindowContent', () => ({
   WindowContent: ({ onOpenProject }: { onOpenProject: (id: string) => void }) => (
     <><button onClick={() => onOpenProject('auto-gmail')}>Open case study</button>

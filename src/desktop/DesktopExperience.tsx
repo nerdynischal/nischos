@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { useDesktopHistory } from './useDesktopHistory'
 import { legacyProjectSummaries as legacyProjects } from '../content/legacyProjectSummaries'
 import { useDesktopWindows } from '../hooks/useDesktopWindows'
-import { usePortfolioContent } from '../hooks/usePortfolioContent'
+import { projects, posts, settingsSections } from '../content'
 import { useMobileScrollLock } from '../hooks/useMobileScrollLock'
 import { useWindowFocus } from '../hooks/useWindowFocus'
 import type { DesktopIcon } from '../types'
@@ -14,6 +14,9 @@ import { MenuBar } from './MenuBar'
 import { getProjectWindowId, NOTES_APP_LABEL, ABOUT_APP_LABEL } from './appRegistry'
 import { createDesktopIcons } from './createDesktopIcons'
 
+const allProjects = [...projects, ...legacyProjects]
+const icons = createDesktopIcons(projects)
+
 type DesktopExperienceProps = {
   isEntering: boolean
   isPreparing: boolean
@@ -22,14 +25,8 @@ type DesktopExperienceProps = {
 export function DesktopExperience({ isEntering, isPreparing }: DesktopExperienceProps) {
   const desktopRef = useRef<HTMLElement>(null)
   const {
-    projects,
-    posts,
-    settingsSections,
-    supabaseStatus,
-  } = usePortfolioContent()
-  const {
-    windows: storedWindows,
-    activeWindow: frontmost,
+    windows,
+    activeWindow,
     focusWindow,
     upsertWindow,
     closeWindow: removeWindow,
@@ -38,21 +35,11 @@ export function DesktopExperience({ isEntering, isPreparing }: DesktopExperience
     endDrag,
     adjustWindow,
   } = useDesktopWindows()
-  const allProjects = useMemo(() => [...projects, ...legacyProjects], [projects])
-  // A shared project link can open before the remote title is available.
-  const windows = useMemo(() => storedWindows.map((item) => {
-    if (item.category !== 'project') return item
-    const project = allProjects.find((entry) => entry.id === item.refId)
-    return project && project.title !== item.title ? { ...item, title: project.title } : item
-  }), [storedWindows, allProjects])
-  const activeWindow = windows.find((item) => item.id === frontmost?.id)
   const { isMobile, prepareOpen, activateWindow, closeWindow, captureInvoker } = useWindowFocus({
     desktopRef, windows, activeWindow, raiseWindow: focusWindow, removeWindow,
   })
 
   useMobileScrollLock(windows.length > 0)
-
-  const icons = useMemo(() => createDesktopIcons(projects), [projects])
 
   useEffect(() => {
     if (!isPreparing) {
@@ -159,7 +146,6 @@ export function DesktopExperience({ isEntering, isPreparing }: DesktopExperience
 
       <MenuBar
         activeTitle={activeWindow?.title}
-        supabaseStatus={supabaseStatus}
         onOpenAbout={() => openSettings()}
       />
       <DesktopIcons
@@ -190,7 +176,6 @@ export function DesktopExperience({ isEntering, isPreparing }: DesktopExperience
               onOpenBlog={openBlog}
               onOpenProject={openProject}
               isMobile={isMobile}
-              loading={supabaseStatus === 'loading'}
               onChangeSection={selectSection}
               settingsSections={settingsSections}
             />

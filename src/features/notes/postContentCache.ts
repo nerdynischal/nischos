@@ -1,4 +1,12 @@
-import { fetchPostContent } from '../../lib/supabase'
+const bodies = import.meta.glob<string>('../../../content/notes/*.md', {
+  query: '?note-body', import: 'default',
+})
+
+async function fetchPostContent(id: string) {
+  const load = bodies[`../../../content/notes/${id}.md`]
+  if (!load) throw new Error('Note not found')
+  return load()
+}
 
 const CACHE_TTL_MS = 5 * 60 * 1000
 const MAX_CACHED_NOTES = 50
